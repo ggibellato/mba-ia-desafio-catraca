@@ -1,113 +1,106 @@
-# Implementation Plan: [FEATURE]
+# Plano de implementação: [FEATURE]
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `[###-nome-da-feature]` | **Data**: [DATA] | **Spec**: [link]
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Entrada**: especificação da feature em `/specs/[###-nome-da-feature]/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Nota**: este modelo é preenchido pelo comando `/speckit-plan`.
 
-## Summary
+## Resumo (Summary)
 
-[Extract from feature spec: primary requirement + technical approach from research]
+[Da spec: o requisito principal + a abordagem técnica da pesquisa]
 
-## Technical Context
+## Contexto técnico (Technical Context)
 
 <!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
+  A stack está fixada na constitution (`.specify/memory/constitution.md`): só registre aqui
+  o que esta feature usa dela e o que acrescenta, com o motivo.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Linguagem/Versão**: [ex.: TypeScript sobre Node.js 26.14.0]
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Dependências principais**: [ex.: Fastify 5.12.8, Eta 4.6.1, pg 8.23.1]
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Armazenamento**: [ex.: PostgreSQL 18.7; tabelas que esta feature cria ou altera]
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Testes**: [ex.: Vitest 5.1.2 — unidade, integração contra o Postgres real, ponta a ponta por HTTP]
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Plataforma**: [ex.: servidor Linux em container]
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Tipo de projeto**: [ex.: serviço web, páginas renderizadas no servidor + API]
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Metas de desempenho**: [do brief, ex.: "confirmado em até 5 s", "propagação em até 10 s" ou N/A]
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
+**Restrições**: [ex.: R07 sob compras simultâneas; trabalho depois da resposta durável]
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Escala/Escopo**: [ex.: páginas e rotas desta feature]
 
-## Constitution Check
+## Verificação da constitution (Constitution Check)
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*GATE: passa antes da Fase 0 de pesquisa; conferir de novo depois do desenho da Fase 1.*
 
-[Gates determined based on constitution file]
+[Gates derivados da constitution]
 
-## Project Structure
+## Consome e Provê (Consumes / Provides)
 
-### Documentation (this feature)
+<!--
+  Para cada item da seção Consome e Provê da spec: onde ele está ou vai estar no código
+  (módulo, tabela, rota, função) e a interface usada. Consumir é usar o que a feature
+  provedora já entregou na `main`, sem reimplementar.
+-->
+
+| Item (da spec) | Direção | Feature | Onde no código / interface |
+|---|---|---|---|
+| [capacidade ou dado] | [consome / provê] | [F0N] | [ex.: `src/ingressos/repositorio.ts`, `ocuparVagaOuRecusar()`] |
+
+## Critérios cross-feature (Cross-Feature Criteria)
+
+<!--
+  Para cada critério X-… da spec: o teste automatizado que o cobre e o que ele monta e
+  observa pelo produto.
+-->
+
+| ID | Teste (arquivo) | O que o teste monta e observa |
+|---|---|---|
+| [X-F0N-F0M-n] | [ex.: `tests/integracao/...test.ts`] | [ex.: "cancela o evento e confere o check-in"] |
+
+## Estrutura do projeto (Project Structure)
+
+### Documentação (desta feature)
 
 ```text
 specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+├── plan.md              # Este arquivo (saída do /speckit-plan)
+├── research.md          # Saída da Fase 0 (/speckit-plan)
+├── data-model.md        # Saída da Fase 1 (/speckit-plan)
+├── quickstart.md        # Saída da Fase 1 (/speckit-plan)
+├── contracts/           # Saída da Fase 1 (/speckit-plan): contratos de interface
+└── tasks.md             # Saída da Fase 2 (/speckit-tasks, NÃO criado pelo /speckit-plan)
 ```
 
-### Source Code (repository root)
+### Código-fonte (raiz do repositório)
 <!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
+  Troque a árvore abaixo pela estrutura concreta desta feature, com os caminhos reais.
+  A constitution fixa um projeto só (um processo serve páginas e API).
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
 src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+├── [módulo da feature]/
+└── ...
 
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── unidade/
+├── integracao/
+└── ponta-a-ponta/
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Decisão de estrutura**: [a estrutura escolhida e os diretórios reais acima]
 
-## Complexity Tracking
+## Controle de complexidade (Complexity Tracking)
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+> **Preencha SÓ se a verificação da constitution tiver violações que precisam de justificativa**
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violação | Por que é necessária | Alternativa mais simples rejeitada porque |
+|----------|----------------------|-------------------------------------------|
+| [ex.: dependência nova] | [necessidade atual] | [por que o que já existe não basta] |

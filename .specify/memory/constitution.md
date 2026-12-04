@@ -1,50 +1,108 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitution da Catraca
 
-## Core Principles
+## Princípios
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. O brief é a fonte
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Todo artefato (PRD, spec, plano, contrato, relatório, README, código e mensagens de commit) é
+  escrito em português do Brasil.
+- Mensagens, status, rotas, campos e códigos do brief são copiados ao pé da letra; o contrato da
+  API de parceiros não é redesenhado.
+- Cada feature segue o `docs/PRD.md`: a spec e o contrato citam os IDs de critério do PRD
+  (`F03-AC2`, `X-F02-F03-1`) e as regras R01–R13 que verificam, e declaram o que consomem e
+  proveem de outras features.
+- Nenhuma spec inventa requisito fora do brief; o que o brief deixa em aberto é decidido no
+  plano e registrado com o porquê.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Motivo: as features só se encontram se todas falarem a mesma língua e os mesmos IDs.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. A lotação é garantida pelo banco
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- A vaga é ocupada por um único `UPDATE` condicional (`ocupadas = ocupadas + 1` com a condição
+  `ocupadas < lotação`) na mesma transação do `INSERT` do ingresso. Se nenhuma linha foi
+  atualizada, a compra é recusada com `sold_out`.
+- É proibido contar as vagas e depois inserir, e é proibido depender de trava em memória do
+  processo: a garantia vale com qualquer número de processos da aplicação.
+- Toda transição que libera vaga (recusa do gateway, estorno, cancelamento) devolve a vaga na
+  mesma transação que muda o status do ingresso.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Motivo: R07 exige que as vagas ocupadas nunca passem da lotação, nem com compras simultâneas.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. O trabalho depois da resposta é durável
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- A compra é respondida sem esperar o gateway; o que falta (a resposta do gateway, a propagação
+  do cancelamento) fica registrado no banco, com a hora em que deve acontecer, e é executado por
+  um laço no próprio processo da aplicação.
+- Se a aplicação reiniciar, o laço retoma os pendentes a partir do banco; nenhum ingresso fica
+  pendente para sempre por causa de um temporizador perdido.
+- Uma resposta do gateway só muda um ingresso que ainda está pendente e cujo evento não está
+  cancelado.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Motivo: R06 e R11 dependem de trabalho que acontece segundos depois da resposta HTTP.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+### IV. Testes contra o real
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Os testes de integração rodam contra o PostgreSQL real em container, não contra imitação do
+  banco: só ele mostra o comportamento de transações simultâneas.
+- R07 tem um teste de concorrência (30 compras simultâneas pela API, lotação 5, exatamente 5
+  `202` e 25 `409`, repetido em eventos novos) que reprova contra a versão que conta e depois
+  insere.
+- A vitrine tem teste de ponta a ponta por HTTP: login, compra pelo formulário e "Meus
+  ingressos" recarregado, conferindo as mensagens literais.
+- O atraso do gateway simulado pode ser encurtado no ambiente de testes; o modo padrão segue a
+  tabela do brief.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Motivo: um teste que passa pelo motivo errado não prova a regra.
+
+### V. Simples e no escopo
+
+- Um processo da aplicação serve as páginas e a API; o banco é o único serviço a mais.
+- Nada fora do brief e do que o enunciado lista como fora de escopo: sem gateway real, e-mail,
+  notificações nem atualização em tempo real (recarregar a página basta).
+- Dependência nova só entra com o motivo registrado no plano da feature.
+
+Motivo: cada peça a mais é algo que o agente pode errar e que o avaliador precisa subir.
+
+## Stack e restrições
+
+| Peça | Escolha | Versão |
+|---|---|---|
+| Linguagem e runtime | TypeScript sobre Node.js LTS | Node 26.14.0 |
+| Servidor HTTP, páginas e API | Fastify, com páginas renderizadas no servidor por Eta | Fastify 5.12.8, Eta 4.6.1 |
+| Banco | PostgreSQL em container, driver `pg` | PostgreSQL 18.7, `pg` 8.23.1 |
+| Testes | Vitest (unidade, integração e ponta a ponta por HTTP) | Vitest 5.1.2 |
+
+- A máquina de quem avalia tem só Linux ou macOS, Docker, Git e Node.js LTS: qualquer runtime
+  além do Node roda em container. No Windows, o desenvolvimento é no WSL.
+- Versões fixadas exatamente no `package.json` e na imagem do compose; trocar uma versão é
+  emenda desta constitution.
+- Um comando sobe tudo a partir de um clone limpo com a seed, um derruba tudo que a subida
+  iniciou e um roda os gates.
+
+## Fluxo de trabalho
+
+1. **Quem implementa não avalia.** Quem implementa uma feature não a avalia: a avaliação é feita
+   contra o contrato da feature por um agente com contexto separado (outra sessão ou um
+   subagente novo, de contexto vazio).
+2. **O relatório não se altera.** Cada avaliação gera um relatório novo, com data, commit
+   avaliado, ferramenta, modelo e veredito por item com evidência; o relatório não se altera
+   depois de commitado. Item reprovado volta para correção e para uma nova avaliação.
+3. **Tudo entra na `main` por PR.** Cada feature trabalha na sua branch e entra na `main` por PR,
+   inclusive as features de uma wave paralela.
+4. **Os gates passam antes do merge.** Os gates (testes automatizados incluídos) passam na branch
+   antes do merge, e continuam passando na `main` depois dele.
+5. **O modo padrão usa o gateway simulado.** O produto sobe e vende no modo padrão com o gateway
+   simulado, sem nenhuma chave de pagamento real; é esse o modo de quem avalia.
+
+## Governança
+
+- Esta constitution prevalece sobre specs, planos e tarefas; o `/speckit-plan` confere cada
+  plano contra ela, e um plano que a viole só segue com a justificativa na tabela de
+  complexidade.
+- Emenda: muda este arquivo num PR próprio, com o motivo, e atualiza o `AGENTS.md` quando a
+  emenda mexe em comandos ou regras de trabalho.
+- Versionamento semântico: MAJOR quando um princípio é removido ou redefinido; MINOR quando um
+  princípio ou seção é acrescentado; PATCH para redação.
+- O `AGENTS.md` é o guia de execução dos agentes e aponta para este arquivo.
+
+**Versão**: 1.0.0 | **Ratificada**: 2026-12-04 | **Última emenda**: 2026-12-04

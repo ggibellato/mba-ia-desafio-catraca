@@ -45,7 +45,9 @@
 
 # Decisões já tomadas
 
-- Stack do produto: TypeScript sobre Node.js v26.14.0 (LTS em 2026-12-04), instalado pelo nvm do WSL como `default`. Framework, banco e testes ficam para a Etapa 5.
+- Stack do produto: TypeScript sobre Node.js v26.14.0 (LTS em 2026-12-04), instalado pelo nvm do WSL como `default`. Decididos na Etapa 5 (versões e fontes no `NOTAS.md`, regras na constitution `.specify/memory/constitution.md`): Fastify 5.12.8 + Eta 4.6.1 (páginas renderizadas no servidor e API num processo), PostgreSQL 18.7 em container com `pg` 8.23.1, Vitest 5.1.2 (unidade, integração contra o Postgres real, ponta a ponta por HTTP).
+- R07: hipótese = UPDATE condicional (`ocupadas < lotação`) na transação do INSERT; a prova (Etapa 14) reprova contra contar-e-inserir. Trabalho do gateway persistido no banco e retomado após reinício.
+- Templates do Spec Kit em português, com o nome original das seções entre parênteses e as seções Consome e Provê e Critérios cross-feature.
 - Ambiente: tudo no WSL (Ubuntu), com o Docker, no clone em `~/dev/...`. Em shell não interativo o nvm não carrega: use um terminal interativo, `bash -lic` ou `. ~/.nvm/nvm.sh`.
 - Agente principal: Claude Code. Especificação: GitHub Spec Kit 1.4.7, com scripts de shell e integração Claude. Os templates vão em português; o que o exercício pede entra obrigatoriamente; as seções *mandatory* ficam.
 - PRD: `docs/PRD.md`, gerado pela **versão do desafio** da skill `prd-writer`. A adaptação foi feita e testada na tentativa 1 (original 2/7, adaptada 7/7) e é reaproveitada em dois commits: a cópia original e a adaptação. Os testes vão para `docs/prd-writer-evals/`. A skill original usa CRLF, e a cópia preserva. Se a auditoria achar uma lacuna, a correção vai para a skill, com a `skill-creator`, e o PRD é gerado de novo.
@@ -113,11 +115,10 @@ Prioritise task continuity over conversation history.
 
 # Situação atual
 
-- Etapa atual: Etapa 4 (auditar o PRD), faltam os commits. Duas auditorias independentes (subagentes de contexto vazio) acharam 14 e 9 lacunas; a skill `prd-writer` ganhou as regras de testabilidade e de precisão das citações (asserções 08 e 09), e o PRD foi gerado de novo.
-- PRD atual: 7 features, waves F01 / F02 / F03 / F04 / F05 + F06 (paralela) / F07, 17 arestas, 78 critérios. O cancelamento do evento é da F02; a F06 só propaga o cancelamento aos ingressos.
+- Etapas 0 a 4 concluídas e enviadas (último commit `00e9324 docs: PRD auditado contra o enunciado`). Etapa 5 implementada; falta o commit `docs: constitution, stack e templates`.
+- PRD: 7 features, waves F01 / F02 / F03 / F04 / F05 + F06 (paralela) / F07, 17 arestas, 78 critérios. O cancelamento do evento é da F02; a F06 só propaga o cancelamento aos ingressos.
 - Antes de especificar a wave paralela: decidir o esquema do ingresso, o dono das transições de status e o gatilho da propagação (tabela de colisões no `NOTAS.md`).
-- Última validação bem-sucedida: `python3 scripts/validar_etapas.py --de 0 --ate 3`. Validações escritas: etapas 0 a 4.
+- Validações escritas: etapas 0 a 5. `CONFIG["stack_termos"]` = Fastify, PostgreSQL, Vitest.
 - `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
 - Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
-- Próximo passo: commits `fix:` (skill) e `docs: PRD auditado contra o enunciado`; depois, Etapa 5 (stack, constitution e templates).
-- Pendências: o ajuste dos templates do Spec Kit fica para a Etapa 5; a extensão `git`, para a Etapa 6.
+- Próximo passo: commit da Etapa 5; depois, Etapa 6 (harness mínimo). Pendência: a extensão `git` do Spec Kit, na Etapa 6.
