@@ -2,7 +2,7 @@
   "descricao": "Estado de cada feature do PRD (docs/PRD.md). Atualizado por quem coordena: ao especificar, ao abrir o PR de implementação e a cada avaliação, no mesmo commit do relatório.",
   "status_possiveis": ["pendente", "especificada", "em_implementacao", "em_avaliacao", "reprovada", "concluida"],
   "features": [
-    {"id": "F01", "nome": "Fundação e contas", "wave": 1, "status": "pendente", "pasta": null, "relatorio": null},
+    {"id": "F01", "nome": "Fundação e contas", "wave": 1, "status": "especificada", "pasta": "specs/001-fundacao-contas", "relatorio": null},
     {"id": "F02", "nome": "Gestão de eventos", "wave": 2, "status": "pendente", "pasta": null, "relatorio": null},
     {"id": "F03", "nome": "Compra na vitrine", "wave": 3, "status": "pendente", "pasta": null, "relatorio": null},
     {"id": "F04", "nome": "API de parceiros", "wave": 4, "status": "pendente", "pasta": null, "relatorio": null},

@@ -98,7 +98,9 @@
 <!--
   Todos os critérios X-… do PRD que envolvem esta feature, como consumidora ou provedora,
   copiados com o ID. Cada um diz o papel desta feature e como ele é verificado de ponta a
-  ponta pelo produto (não por chamada interna). São itens obrigatórios do contrato da feature.
+  ponta pelo produto (não por chamada interna). Cada um é item obrigatório do contrato de pelo
+  menos uma das features envolvidas: o da que o executa de ponta a ponta, em geral a consumidora,
+  porque a provedora é avaliada antes de a consumidora existir. "Como verificar" diz em qual contrato.
 -->
 
 | ID | Critério (como no PRD) | Papel desta feature | Como verificar |

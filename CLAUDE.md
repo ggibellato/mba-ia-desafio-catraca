@@ -118,8 +118,11 @@ Prioritise task continuity over conversation history.
 - Etapas 0 a 4 concluídas e enviadas (último commit `00e9324 docs: PRD auditado contra o enunciado`). Etapa 5 concluída e enviada (`docs: constitution, stack e templates`).
 - PRD: 7 features, waves F01 / F02 / F03 / F04 / F05 + F06 (paralela) / F07, 17 arestas, 78 critérios. O cancelamento do evento é da F02; a F06 só propaga o cancelamento aos ingressos.
 - Antes de especificar a wave paralela: decidir o esquema do ingresso, o dono das transições de status e o gatilho da propagação (tabela de colisões no `NOTAS.md`).
-- Validações escritas: etapas 0 a 6. `CONFIG["stack_termos"]` = Fastify, PostgreSQL, Vitest.
+- Validações escritas: etapas 0 a 8. `CONFIG["stack_termos"]` = Fastify, PostgreSQL, Vitest.
 - `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
 - Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
 - Etapa 6: o harness passa pelo ciclo da F01 (spec na Etapa 8, implementação e avaliação na Etapa 9); a validação da Etapa 6 passa quando a F01 estiver na `main` e o `CONFIG` do harness for preenchido. Extensão `git` do Spec Kit instalada: cada `/speckit-specify` cria a branch `NNN-nome` e muda para ela; voltar à `main` antes de especificar a próxima feature.
-- PR #1 (extensão `git`) mergeado. Próximo passo: Etapa 7 (contrato, avaliador e estado).
+- PR #1 (extensão `git`) e PR #2 (Etapa 7: modelos de contrato e relatório, subagente `avaliador`, `docs/estado.json`, `AGENTS.md`, ensaio) mergeados. PRs com relatório de avaliação usam merge commit, nunca squash: o commit avaliado precisa existir na `main`.
+- O avaliador roda com `claude -p` dentro do clone (Claude Code do WSL logado); `model: inherit` usa o padrão do WSL (Sonnet 5.5 no ensaio).
+- Etapa 8: F01 especificada na branch `001-fundacao-contas` (spec, plano, pesquisa, modelo de dados, páginas, tarefas e contrato C1–C23). Comandos do harness: `npm run subir`, `npm run derrubar`, `npm run gates` (gates em container, projeto `catraca-gates`); `$WEB` = `http://localhost:3000`; o derrubar mantém o volume. `CONFIG` do harness preenchido. Critérios X-F01-… ficam nos contratos das consumidoras (F02, F03, F04).
+- Próximo passo: PR "docs: spec, plano e contrato da wave 1" (leva também esta atualização do `CLAUDE.md`); depois do merge, Etapa 9 (implementar e avaliar a F01).
