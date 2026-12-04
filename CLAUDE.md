@@ -113,9 +113,10 @@ Prioritise task continuity over conversation history.
 
 # Situação atual
 
-- Etapa atual: Etapa 2 concluída em 2026-12-04. A skill `prd-writer` do desafio está versionada em dois commits (cópia original e adaptação, CRLF preservado), e os testes estão em `docs/prd-writer-evals/` (original 2/7, adaptada 7/7).
-- Última validação bem-sucedida: `python3 scripts/validar_etapas.py --de 0 --ate 2`. Validações escritas: etapas 0 a 2.
+- Etapa atual: Etapa 3 (gerar o PRD), falta o commit. `docs/PRD.md` gerado com a skill `prd-writer` do desafio: 7 features, 5 waves, 14 arestas, 69 critérios; `grade_prd.py` aprova 01–05.
+- Decisões da entrevista: fundação = F01 com contas e login; API de parceiros = F04 própria; painel (F07) depende de check-in (F05) e cancelamento (F06); wave paralela = W4 (F04, F05, F06). Motivos no `NOTAS.md`.
+- Última validação bem-sucedida: `python3 scripts/validar_etapas.py --de 0 --ate 2`. Validações escritas: etapas 0 a 3.
 - `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
 - Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
-- Próximo passo: Etapa 3 (gerar o PRD), com a skill `desafio-execucao`. Na entrevista, o agente propõe a resposta a partir do enunciado e o usuário confirma ou troca. Antes, a validação da Etapa 3 com a skill `desafio-scripts`.
+- Próximo passo: commit do PRD; depois, Etapa 4 (auditar o PRD fora da skill).
 - Pendências: o ajuste dos templates do Spec Kit fica para a Etapa 5; a extensão `git`, para a Etapa 6.
