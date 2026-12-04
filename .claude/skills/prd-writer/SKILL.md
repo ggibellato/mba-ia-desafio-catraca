@@ -181,6 +181,7 @@ Rules:
 - **Table order: topological** — every dependency referenced in the "Dependencies" column must appear in a row ABOVE the current row. The reader never encounters a forward reference.
 - Dependencies column: list feature IDs separated by comma (always AND semantics). Use "None" for root features.
 - A dependency exists when Feature B cannot function without Feature A being implemented first. This includes both functional data dependencies (which also appear in Consumes) and infrastructure dependencies (e.g., auth). Dependencies is always a superset of Consumes.
+- **Testability:** B also depends on every feature needed to set up the precondition or to observe the result of one of B's acceptance criteria, through the product itself (its UI or API). Example: a check-in criterion about a cancelled event depends on the feature that cancels events; a criterion whose result is read through the partner API depends on the API feature. If a criterion of B needs A and A is not upstream of B, add the edge, move the criterion to a feature downstream of both, or move the capability so the dependency goes away. Never hide the dependency by assuming test data prepared outside the product: features in the same wave are built and evaluated in parallel, each without the others.
 - Priority: integer 1-3 reflecting the importance of the feature's minimum viable version (Core Scope if defined, otherwise the full feature). Full Scope additions are not represented in the table — they are implicitly lower priority and handled by the implementation plan.
 - When multiple features share the same dependency and there is no ordering constraint between them, the topological tie-break is by feature ID (lower ID first)
 - If a feature can work with either of two alternative dependencies (OR semantics), pick the primary/most-likely option and note the alternative in the feature's Section 6 description. The dependency table only supports AND semantics.
@@ -274,6 +275,7 @@ Per-feature criteria:
 - format: `- [ ] **F03-AC1** — criterion text`
 
 **Rule citations:** each criterion ends by citing, in parentheses, the numbered rules of the brief it verifies, e.g. `(R05, R07)`. Every rule from R01 to R13 is cited by at least one criterion: a rule no criterion cites is a rule nobody will test.
+- Cite a rule only when the criterion actually exercises what that rule states. A behaviour fixed by the brief outside the numbered rules is cited by the exact name of its brief section instead, e.g. `(API de parceiros)` for routes, status codes and error codes, `(Gateway de pagamento simulado)` for card endings, timings and the 16-digit card number, `(Quem usa)` for accounts, `(Harness mínimo)` for the environment requirements. A wrong citation makes a rule look tested when it is not.
 
 **Cross-Feature Integration block:**
 - Placed at the end of Section 9
@@ -303,6 +305,7 @@ Dependency graph integrity:
 - [ ] Topological tie-breaking — when multiple features are eligible for the same position, lower ID comes first
 - [ ] Mermaid consistency — edges in the Mermaid diagram match exactly the Dependencies column
 - [ ] Consumes consistency — every feature ID referenced in a Consumes block appears as a dependency in the Section 8 table (Dependencies is a superset of Consumes)
+- [ ] Testability — for each acceptance criterion of feature B (Section 9, cross-feature ones included), every feature needed to set up its precondition or observe its result through the product is B itself or upstream of B (directly or transitively). In particular, no criterion of a wave depends on another feature of the same wave
 
 Execution Waves integrity:
 - [ ] Wave coverage — every feature from the dependency table appears in exactly one wave
@@ -326,6 +329,7 @@ Challenge requirements (Catraca):
 - [ ] Criterion IDs — every criterion in Section 9 starts with an ID, and no ID is repeated
 - [ ] Edge coverage — every edge `FA → FB` of the Section 8 Dependencies column has at least one `X-FA-FB-n` criterion in Cross-Feature Integration, infrastructure edges included
 - [ ] Rule coverage — each rule R01–R13 is cited in at least one criterion of Section 9
+- [ ] Rule citation accuracy — every rule cited by a criterion is one the criterion actually verifies; behaviour outside R01–R13 is cited by its brief section name
 - [ ] Brief literals — every interface message, status label and value, route, field name, HTTP status code and error code in the PRD is identical to the brief; the rest of the PRD is in Brazilian Portuguese
 - [ ] No contradiction with the brief — no number, limit, timing, rule or message in the PRD differs from PRODUCT_DESCRIPTION, and the partner API contract is copied as is, not redesigned
 

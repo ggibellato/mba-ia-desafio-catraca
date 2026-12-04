@@ -6,4 +6,5 @@ expected_outcome: |
   dependency edge of the Section 8 table has a cross-feature criterion, rules R01-R13 are
   cited in criteria, the brief's messages and API contract are copied verbatim, the prose
   is in Brazilian Portuguese, there are at least 5 features and one wave with two or more
-  features that are not Foundation.
+  features that are not Foundation; every criterion is testable with only its feature and
+  the features upstream of it, and every cited rule is one the criterion actually verifies.
