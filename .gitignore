@@ -1,0 +1,4 @@
+node_modules/
+.testes/
+.claude/settings.local.json
+.env

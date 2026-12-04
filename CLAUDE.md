@@ -1,0 +1,120 @@
+> A porta de entrada dos agentes deste projeto é o [`AGENTS.md`](AGENTS.md): comandos, regras do projeto e mapa dos artefatos estão lá. Este arquivo guarda o contexto de estudo do desafio.
+
+# Contexto
+
+- Desafio **Catraca: do brief ao produto em modo agente**, do módulo "Desenvolvimento em modo agente" do MBA em Engenharia de Software com IA (Full Cycle).
+- O que o desafio avalia: construir um MVP por agentes com cinco peças:
+  - um PRD que conecta as features (provê/consome, grafo, waves, critérios cross-feature);
+  - spec, plano e contrato por feature;
+  - avaliação independente do implementador;
+  - uma wave em paralelo integrada por PRs;
+  - um harness que sobe, derruba e roda os gates com um comando cada.
+- Referência principal: `EXERCICIO.md`. É a fonte da verdade; em divergência, vale ele.
+- Plano de execução: `PLANO.md`. Siga a etapa em que o usuário está.
+- Esta é a segunda tentativa. A primeira está em `tentativa-1/`, na pasta do desafio no Windows. O `DECISOES.md` dela guarda as decisões reaproveitadas aqui.
+- Este arquivo é versionado no repositório e atualizado ao longo do trabalho. O ponteiro para o `AGENTS.md` fica sempre no topo, por exigência do enunciado. Comandos e regras do projeto moram no `AGENTS.md`, não aqui.
+
+# Organização
+
+- Não há starter. O repositório `mba-ia-desafio-catraca` nasce vazio, criado com `gh repo create mba-ia-desafio-catraca --public --clone`.
+- Clone de trabalho, no Linux (WSL), dentro do espelho da pasta do desafio:
+  `~/dev/fullcycle-mba-ai/material-do-curso/desafios/Catraca do brief ao produto em modo agente/mba-ia-desafio-catraca`
+  O caminho tem espaços: use sempre aspas.
+- Origem do material: `/mnt/e/dev/fullcycle-mba-ai/material-do-curso/desafios/Catraca do brief ao produto em modo agente/`. Na Etapa 0 são copiados de lá o `EXERCICIO.md`, o `PLANO.md` e este `CLAUDE.md`; dali em diante vale a cópia do clone. A skill adaptada e os testes vêm de `tentativa-1/` (Etapa 2).
+- O material pessoal fica na raiz do clone, fora do Git, no `.git/info/exclude` com as linhas ancoradas na raiz:
+  - `/EXERCICIO.md`;
+  - `/PLANO.md`;
+  - `/NOTAS.md`, o diário de progresso;
+  - `/scripts/`, a validação pessoal.
+
+  O `.testes/`, com o progresso das validações, vai no `.gitignore`. O `CLAUDE.md` **é** versionado.
+- A pasta `scripts/` da raiz é pessoal. Os scripts do produto ficam em outro lugar (decisão da Etapa 6). Nunca crie arquivo de produto em `scripts/`: ele não seria commitado.
+- Arquivos protegidos: não há arquivos de terceiros. A única regra de imutabilidade é a dos relatórios de avaliação (ver "Regras não negociáveis").
+- As worktrees da wave paralela têm este `CLAUDE.md`, mas não o `PLANO.md`, o `EXERCICIO.md` nem o `NOTAS.md`. Lá os implementadores trabalham com o `AGENTS.md`, o PRD e `specs/`. As regras "Do processo de estudo" valem para a sessão de coordenação, não para o implementador.
+
+# Comandos
+
+- Subir, derrubar e gates: a definir na Etapa 6 (sugestão: `npm run up`, `npm run down`, `npm run gates`). Depois de definidos, a referência é o `AGENTS.md`.
+- Inicializar o Spec Kit (Etapa 1): `specify init --here --force --non-interactive --integration claude --script sh`.
+- Spec Kit, por feature: `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`. Regras do projeto: `/speckit-constitution`.
+- PRD: a skill `prd-writer` do desafio, em `.claude/skills/prd-writer/`. Para conferir as asserções estruturais: `python3 docs/prd-writer-evals/grade_prd.py docs/PRD.md .testes/grading-prd.json`.
+- Avaliação independente: o protocolo é definido na Etapa 7.
+- Validar a etapa atual: `python3 scripts/validar_etapas.py` (ou `--etapa N`). Avaliador local: `python3 scripts/avaliador.py`, que existe a partir da Etapa 16.
+- Datas dos commits de um PR: `gh pr view <n> --json commits --jq '.commits[0].committedDate, .commits[-1].committedDate'`.
+- Histórico de um relatório (precisa mostrar um único commit): `git log --format="%h %ad" --date=iso -- <caminho>`.
+
+# Decisões já tomadas
+
+- Stack do produto: TypeScript sobre Node.js v26.14.0 (LTS em 2026-12-04), instalado pelo nvm do WSL como `default`. Framework, banco e testes ficam para a Etapa 5.
+- Ambiente: tudo no WSL (Ubuntu), com o Docker, no clone em `~/dev/...`. Em shell não interativo o nvm não carrega: use um terminal interativo, `bash -lic` ou `. ~/.nvm/nvm.sh`.
+- Agente principal: Claude Code. Especificação: GitHub Spec Kit 1.4.7, com scripts de shell e integração Claude. Os templates vão em português; o que o exercício pede entra obrigatoriamente; as seções *mandatory* ficam.
+- PRD: `docs/PRD.md`, gerado pela **versão do desafio** da skill `prd-writer`. A adaptação foi feita e testada na tentativa 1 (original 2/7, adaptada 7/7) e é reaproveitada em dois commits: a cópia original e a adaptação. Os testes vão para `docs/prd-writer-evals/`. A skill original usa CRLF, e a cópia preserva. Se a auditoria achar uma lacuna, a correção vai para a skill, com a `skill-creator`, e o PRD é gerado de novo.
+- Contrato de cada feature: um `contrato.md` próprio na pasta da feature. O `contracts/` do `/speckit-plan` é contrato de interface, outra coisa.
+- Versões: anotadas no `NOTAS.md` com a fonte; nunca escritas de memória.
+- Ficam em aberto, porque são objeto do exercício. Na etapa delas, apresente as opções, os trade-offs e uma recomendação; o usuário escolhe.
+  - a divisão em features, o grafo e as waves (Etapas 3 e 4);
+  - framework, banco e testes (Etapa 5);
+  - como garantir R07 sob concorrência (Etapas 5 e 14);
+  - a extensão `git` do Spec Kit (Etapa 6);
+  - o isolamento do avaliador, o formato do relatório e o do estado (Etapa 7);
+  - a resposta assíncrona do gateway (spec da feature de compra).
+
+# Regras não negociáveis
+
+Copiadas do enunciado:
+
+- "a máquina do avaliador tem só Linux ou macOS, Docker, Git e Node.js LTS, então qualquer runtime além do Node roda em container. No Windows, desenvolva no WSL."
+- "um comando sobe tudo a partir de um clone limpo, com a seed carregada, sem nenhum outro passo"; "um comando derruba tudo que a subida iniciou"; "um comando roda os gates do projeto, testes automatizados incluídos, e passa na `main`".
+- "a seed cria dois organizadores e um participante e pode rodar de novo sem erro; credenciais e chave de parceiro ficam no README".
+- "o modo padrão usa o gateway simulado, sem nenhuma chave real".
+- "um `AGENTS.md` na raiz é a porta de entrada dos agentes, com esses comandos, as regras do projeto e o mapa dos artefatos; se a sua ferramenta lê outro arquivo (ex.: `CLAUDE.md`), ele aponta para o `AGENTS.md`."
+- "As features são implementadas por agentes, na ordem das waves do PRD. Pelo menos uma wave de duas ou mais features é implementada em paralelo: cada feature na sua branch (em worktree ou equivalente), ao mesmo tempo, integradas à `main` por PRs. A prova é a lista de commits dos PRs no GitHub, que continua lá mesmo com squash e com a branch apagada: o primeiro commit de cada PR da wave é anterior ao último commit dos outros."
+- "Quem implementou não avalia. Cada feature é avaliada contra o seu contrato por um agente com contexto separado do implementador (outra sessão ou um subagente novo, de contexto vazio), e cada avaliação gera um relatório novo, que não é alterado depois de commitado."
+- "Item reprovado volta para correção e para uma nova avaliação, até o relatório mais recente da feature aprovar tudo."
+- "A API de parceiros tem contrato fixo porque o avaliador conversa com ela pela linha de comando." Rotas, campos, status HTTP, códigos de erro e ordem de verificação ficam exatamente como no enunciado. As mensagens de interface (`Ingressos esgotados` e as cinco de R10) são textos exatos.
+- "Um repositório público no GitHub, com tudo na branch `main`"; "um projeto por repositório; os PRs da wave paralela continuam visíveis no GitHub".
+- "Se qualquer verificação dos passos 1 a 17 falhar, a entrega está incompleta, não importa o que digam os relatórios."
+
+Do processo de estudo:
+
+- Esta sessão é a do **aluno coordenando**. Nunca avalie uma feature na mesma sessão ou no mesmo contexto que a implementou. Nunca edite um relatório de avaliação já commitado: avaliação nova é arquivo novo.
+- Não invente requisitos nem escopo; veja o "Fora de escopo" do enunciado. Em dúvida, consulte o `EXERCICIO.md` e pergunte.
+- Faça só o escopo da etapa atual e não pule a validação.
+- Ao começar uma etapa, escreva primeiro a verificação dela (skill `desafio-scripts`) e só depois execute. Não afrouxe a verificação para ela passar.
+- O objetivo é aprender acompanhando:
+  - passos pequenos, cada um com o que vai acontecer e por quê, citando a linha do `EXERCICIO.md`;
+  - experimentos rodados junto e explicados;
+  - nas decisões que o enunciado reserva ao usuário, opções, trade-offs e uma recomendação, e ele escolhe;
+  - nas perguntas de entrevista (`prd-writer`, `/speckit-clarify`), uma resposta proposta a partir do enunciado, que ele confirma ou troca.
+
+  Sem questionário nem esqueleto para ele preencher. A explicação existe para ele poder questionar.
+- Tudo entra na `main` por PR a partir da Etapa 6. Não faça commit nem push sem pedido explícito. Quando pedido, use Conventional Commits.
+- Os entregáveis (README, `AGENTS.md`, PRD, specs, contratos, relatórios, comentários de código, configs) não citam "Etapa N", `PLANO.md`, `NOTAS.md`, `EXERCICIO.md:N` nem "escolha do usuário". Quando precisar, o enunciado é citado pela seção ("enunciado, requisito 4"). Quem lê a entrega nunca viu o plano, e o autor é o aluno.
+
+## Compact Instructions
+
+When compacting context, always preserve:
+
+- The user's original requirements and acceptance criteria.
+- Current implementation status.
+- Important technical decisions and their rationale.
+- Files changed and their responsibilities.
+- API contracts, data structures and important code snippets.
+- Test results, including failures that remain unresolved.
+- Outstanding questions and next steps.
+
+Never:
+- Mark unfinished work as completed.
+- Replace explicit requirements with assumptions.
+- Forget rejected approaches if they explain an important constraint.
+- Remove information needed to continue the implementation.
+
+Prioritise task continuity over conversation history.
+
+# Situação atual
+
+- Etapa atual: Etapa 0 concluída em 2026-12-04. Repositório público `ggibellato/mba-ia-desafio-catraca` criado e clonado; HEAD apontado para `main` (o git local nasceu em `master`); material copiado sem CRLF; `.git/info/exclude` ancorado; `NOTAS.md` com as tabelas (a)–(g) e o 👀 explicado.
+- Nenhum commit ainda: o primeiro é o da Etapa 1.
+- Os scripts de validação ainda não existem: nascem na Etapa 1 (skill `desafio-scripts`, modo preparar), e a verificação automática da Etapa 0 roda junto.
+- O ambiente da tentativa 1 continua instalado no WSL: Node v26.14.0 (nvm) e Spec Kit 1.4.7.
+- Próximo passo: Etapa 1, com a skill `desafio-execucao`.
