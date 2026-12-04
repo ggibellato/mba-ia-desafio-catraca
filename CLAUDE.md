@@ -113,8 +113,9 @@ Prioritise task continuity over conversation history.
 
 # Situação atual
 
-- Etapa atual: Etapa 0 concluída em 2026-12-04. Repositório público `ggibellato/mba-ia-desafio-catraca` criado e clonado; HEAD apontado para `main` (o git local nasceu em `master`); material copiado sem CRLF; `.git/info/exclude` ancorado; `NOTAS.md` com as tabelas (a)–(g) e o 👀 explicado.
-- Nenhum commit ainda: o primeiro é o da Etapa 1.
-- Os scripts de validação ainda não existem: nascem na Etapa 1 (skill `desafio-scripts`, modo preparar), e a verificação automática da Etapa 0 roda junto.
-- O ambiente da tentativa 1 continua instalado no WSL: Node v26.14.0 (nvm) e Spec Kit 1.4.7.
-- Próximo passo: Etapa 1, com a skill `desafio-execucao`.
+- Etapa atual: Etapa 2 concluída em 2026-12-04. A skill `prd-writer` do desafio está versionada em dois commits (cópia original e adaptação, CRLF preservado), e os testes estão em `docs/prd-writer-evals/` (original 2/7, adaptada 7/7).
+- Última validação bem-sucedida: `python3 scripts/validar_etapas.py --de 0 --ate 2`. Validações escritas: etapas 0 a 2.
+- `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
+- Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
+- Próximo passo: Etapa 3 (gerar o PRD), com a skill `desafio-execucao`. Na entrevista, o agente propõe a resposta a partir do enunciado e o usuário confirma ou troca. Antes, a validação da Etapa 3 com a skill `desafio-scripts`.
+- Pendências: o ajuste dos templates do Spec Kit fica para a Etapa 5; a extensão `git`, para a Etapa 6.
