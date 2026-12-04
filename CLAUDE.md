@@ -122,4 +122,4 @@ Prioritise task continuity over conversation history.
 - `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
 - Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
 - Etapa 6: o harness passa pelo ciclo da F01 (spec na Etapa 8, implementação e avaliação na Etapa 9); a validação da Etapa 6 passa quando a F01 estiver na `main` e o `CONFIG` do harness for preenchido. Extensão `git` do Spec Kit instalada: cada `/speckit-specify` cria a branch `NNN-nome` e muda para ela; voltar à `main` antes de especificar a próxima feature.
-- Próximo passo: PR das decisões da Etapa 6 (extensão `git`); depois, Etapa 7 (contrato, avaliador e estado).
+- PR #1 (extensão `git`) mergeado. Próximo passo: Etapa 7 (contrato, avaliador e estado).
