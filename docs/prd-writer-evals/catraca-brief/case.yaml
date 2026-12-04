@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: catraca-brief
+expected_outcome: |
+  docs/PRD.md has the 9 sections and meets Requirement 1 of the Catraca challenge without
+  any extra instruction in the prompt: every acceptance criterion has a unique ID, every
+  dependency edge of the Section 8 table has a cross-feature criterion, rules R01-R13 are
+  cited in criteria, the brief's messages and API contract are copied verbatim, the prose
+  is in Brazilian Portuguese, there are at least 5 features and one wave with two or more
+  features that are not Foundation.

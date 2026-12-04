@@ -1,0 +1,13 @@
+{
+  "eval_name": "catraca-brief",
+  "prompt": "Use the prd-writer skill to write the PRD of this product. PROJECT_NAME = Catraca. PRD_PATH = docs/PRD.md. PRODUCT_DESCRIPTION = the brief: the sections \"Comportamento esperado: o brief\" (lines 32-159) and \"Fora de escopo\" (lines 229-237) of EXERCICIO.md, at the repository root.\n\nThis is an automated run: nobody will answer the PHASE 2 interview. Do not ask questions. Treat the brief as the user's answers, decide whatever it leaves open yourself, then go through PHASES 3 to 5 and save the PRD. In your final message, list the decisions you took in place of the interview.",
+  "assertions": [
+    "Every acceptance criterion in Section 9 of docs/PRD.md starts with an ID, and no ID appears twice",
+    "Every dependency edge FA -> FB in the Section 8 table of docs/PRD.md (Dependencies column, infrastructure edges included) has at least one cross-feature criterion that names both features",
+    "Each rule from R01 to R13 is cited in at least one acceptance criterion of Section 9 of docs/PRD.md",
+    "docs/PRD.md contains, character by character, the messages `Ingressos esgotados`, `Ingresso inválido para este evento`, `Evento cancelado`, `Ingresso não confirmado`, `Ingresso já utilizado` and `Entrada liberada`",
+    "docs/PRD.md has at least 5 features and at least one Execution Wave with two or more features that are not listed as Foundation Features",
+    "The prose of docs/PRD.md (headings, descriptions, stories, criteria) is in Brazilian Portuguese; only the brief's literals (messages, statuses, routes, fields, codes) keep their original form",
+    "The partner API in docs/PRD.md keeps the brief's contract unchanged: same routes, request and response fields, status codes, error codes and order in which errors are checked, with nothing added, renamed or redesigned"
+  ]
+}

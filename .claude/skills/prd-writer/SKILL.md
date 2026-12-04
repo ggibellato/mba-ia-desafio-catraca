@@ -6,6 +6,9 @@ description: |
   (2) Creating product specifications with 9-section PRD format, (3) Defining product scope
   from a description or context files. Keywords: "prd", "product requirements", "create PRD",
   "generate PRD", "new product", "requirements document".
+  This is the Catraca challenge version: PRD in Brazilian Portuguese with the brief's
+  literals kept verbatim, an ID on every acceptance criterion, a cross-feature criterion
+  for every dependency-graph edge, rules R01-R13 cited in criteria, and a parallel wave.
 ---
 
 # PRD Writer
@@ -50,11 +53,15 @@ After the interview, summarize the understanding and ask the user to confirm if 
 
 ### PHASE 3: PRD Construction
 
-Generate the PRD based on PHASE 2 answers + project context. Do not ask for approval section by section. Write and present the entire PRD at once. Write the entire PRD in English.
+Generate the PRD based on PHASE 2 answers + project context. Do not ask for approval section by section. Write and present the entire PRD at once.
+
+**Language:** write the PRD in Brazilian Portuguese (pt-BR), like the brief, section and block headings included. The exception is the brief's literals: interface messages (e.g. `Ingressos esgotados` and the five check-in messages of R10), status labels and values, routes, field names, HTTP status codes and error codes are copied character by character from PRODUCT_DESCRIPTION, inside backticks, never translated or paraphrased. They are compared literally by the evaluator, so a reworded message is a failed requirement.
 
 **Golden Rule:**
 - If user answered something specific: USE their answer
 - If not answered: INFER reasonable and specific details based on the product domain
+- Never infer anything that contradicts PRODUCT_DESCRIPTION: numbers, limits, timings, messages, statuses and rules come from the brief as written. Inference only fills the gaps the brief leaves open.
+- A fixed contract in the brief (the partner API: routes, request and response fields, status codes, error codes and the order in which errors are checked) is copied into the PRD, not redesigned, renamed or extended.
 
 **Feature ID System:**
 - Every functionality receives a unique ID: `F01, F02, F03...F99`
@@ -224,6 +231,8 @@ Features within the same wave can be built in parallel. A wave starts only after
 
 The "Note:" line is included ONLY when the Foundation Features part was emitted. If the PRD has no Foundation Features, omit the note.
 
+**Challenge requirement — parallel wave:** the PRD has at least 5 features, and at least one wave has two or more features that are NOT Foundation Features; that wave is the one implemented in parallel. Waves are computed mechanically, so you cannot get there by editing the wave list: if the split does not produce such a wave, go back to PHASE 2 and revisit the feature split with the user.
+
 (This illustrative wave list corresponds to the example PRD in the OUTPUT section of this skill — see there for the matching dependency table.)
 
 **Part 4: Priority Legend**
@@ -259,11 +268,17 @@ Per-feature criteria:
 - Specific (no ambiguity)
 - Cover success AND failure
 
+**Criterion IDs:** every criterion starts with a unique, stable ID in bold, because contracts and evaluation reports map to criteria by ID:
+- per feature: `F03-AC1`, `F03-AC2`, ... (feature ID + `AC` + sequence within the feature)
+- cross-feature: `X-F02-F03-1` (`X-` + prerequisite feature + dependent feature + sequence within that edge)
+- format: `- [ ] **F03-AC1** — criterion text`
+
+**Rule citations:** each criterion ends by citing, in parentheses, the numbered rules of the brief it verifies, e.g. `(R05, R07)`. Every rule from R01 to R13 is cited by at least one criterion: a rule no criterion cites is a rule nobody will test.
+
 **Cross-Feature Integration block:**
 - Placed at the end of Section 9
-- Derive one or more criteria from each Consumes declaration in Section 6
-- Each criterion tests that data actually flows between the features as declared
-- If a feature has no Consumes, it generates no integration criteria
+- Derive one or more criteria from each dependency edge of the Section 8 table (`FA → FB`, from the Dependencies column), including infrastructure dependencies such as login/session that never appear in Consumes blocks. Consumes declarations are a subset of these edges, so they stay covered.
+- Each criterion names its edge in the ID and in the text (e.g. "(F02 → F03)") and tests that what the prerequisite feature provides actually arrives and works in the dependent feature. Edges are where the first attempt at this product failed: each feature worked alone and the handoff between them did not.
 
 ---
 
@@ -305,6 +320,15 @@ Integration contracts:
 - [ ] Provides references match — features listed in "(used by FXX)" in Provides blocks actually have corresponding Consumes entries
 - [ ] Field-level consistency — every data item named in a Consumes entry is explicitly covered by the corresponding Provides entry. "Covered" means the same name appears, OR the Provides entry uses a clearly broader term that the Consumes name falls under (e.g., Provides says "metadata (duration, format)" and Consumes says "duration"). If a Consumes name has no explicit match, expand the Provides entry to name it directly instead of relying on implicit coverage.
 
+Challenge requirements (Catraca):
+- [ ] Feature count — Section 6 has at least 5 features
+- [ ] Parallel wave — at least one Execution Wave has two or more features that are not Foundation Features. If it fails, do not patch the PRD: go back to PHASE 2 and revisit the split with the user
+- [ ] Criterion IDs — every criterion in Section 9 starts with an ID, and no ID is repeated
+- [ ] Edge coverage — every edge `FA → FB` of the Section 8 Dependencies column has at least one `X-FA-FB-n` criterion in Cross-Feature Integration, infrastructure edges included
+- [ ] Rule coverage — each rule R01–R13 is cited in at least one criterion of Section 9
+- [ ] Brief literals — every interface message, status label and value, route, field name, HTTP status code and error code in the PRD is identical to the brief; the rest of the PRD is in Brazilian Portuguese
+- [ ] No contradiction with the brief — no number, limit, timing, rule or message in the PRD differs from PRODUCT_DESCRIPTION, and the partner API contract is copied as is, not redesigned
+
 Core Scope / Full Scope consistency:
 - [ ] Full Scope additions block only appears in features that also have a Core Scope block
 - [ ] Core Scope is only used for features with mixed-priority capabilities
@@ -333,7 +357,7 @@ Run the checklist once. If any item fails, correct the PRD and re-run the checkl
 ## FINAL GUIDELINES
 
 **ALWAYS:**
-- Write the entire PRD in English
+- Write the PRD in Brazilian Portuguese, keeping the brief's literals (messages, statuses, routes, fields, codes) verbatim
 - Consider existing project patterns
 - Include specific numbers (limits, deadlines, quantities)
 - Use feature IDs (F01, F02...) in Sections 5, 6, 8, and 9
@@ -342,7 +366,8 @@ Run the checklist once. If any item fails, correct the PRD and re-run the checkl
 - Build the dependency graph with topological ordering
 - Compute Execution Waves mechanically from the dependency table: `wave(feature) = max(wave of each dependency) + 1`, Wave 1 is everything with no dependencies. Within each wave, order by priority ascending then by feature ID.
 - Generate Consumes/Provides for features with functional data dependencies
-- Generate Cross-Feature Integration criteria derived from Consumes blocks
+- Generate Cross-Feature Integration criteria for every dependency edge of the Section 8 table (Consumes included), each with an `X-FA-FB-n` ID
+- Give every acceptance criterion a unique ID and cite the brief's rules (R01–R13) it verifies
 - Maintain consistency: Problem -> Solution, Feature -> Stories -> Functionalities -> Criteria
 - Validate internally BEFORE saving
 - Start PRD with product title (H1), no ID/date/version header
@@ -398,17 +423,17 @@ Run the checklist once. If any item fails, correct the PRD and re-run the checkl
   8. Dependency Graph
   9. Acceptance Criteria
 
-**PRD Structure Example:**
+**PRD Structure Example:** (structure only: the product is a different one, and the language and rule-citation rules above still apply)
 ````markdown
 # Product Name
 
 ## 1. Executive Summary
 
-[Content in English...]
+[Conteúdo em português...]
 
 ## 2. Problem and Opportunity
 
-[Content in English...]
+[Conteúdo em português...]
 
 ## 3. Target Audience
 
@@ -425,7 +450,7 @@ Run the checklist once. If any item fails, correct the PRD and re-run the checkl
 
 ## 4. Objectives
 
-[Content in English...]
+[Conteúdo em português...]
 
 ## 5. User Stories
 
@@ -526,7 +551,7 @@ Run the checklist once. If any item fails, correct the PRD and re-run the checkl
 
 ## 7. Out of Scope
 
-[Content in English...]
+[Conteúdo em português...]
 
 ## 8. Dependency Graph
 
@@ -571,34 +596,35 @@ graph TD
 ## 9. Acceptance Criteria
 
 ### F01. Authentication System
-- [ ] User can register with valid email and password
-- [ ] Login fails with generic error on wrong credentials
+- [ ] **F01-AC1** — User can register with valid email and password
+- [ ] **F01-AC2** — Login fails with generic error on wrong credentials
 
 ### F02. Video Upload
-- [ ] User can upload files up to 2GB
-- [ ] Progress shows filename, percentage, and speed
+- [ ] **F02-AC1** — User can upload files up to 2GB
+- [ ] **F02-AC2** — Progress shows filename, percentage, and speed
 
 ### F03. Background Processing
-- [ ] After upload completes, video automatically enters processing pipeline
-- [ ] Processing progress shows distinct stages
+- [ ] **F03-AC1** — After upload completes, video automatically enters processing pipeline
+- [ ] **F03-AC2** — Processing progress shows distinct stages
 
 ### F04. Video Player
-- [ ] Clicking a transcription segment seeks video to that moment
-- [ ] Current segment is highlighted during playback
+- [ ] **F04-AC1** — Clicking a transcription segment seeks video to that moment
+- [ ] **F04-AC2** — Current segment is highlighted during playback
 
 ### F05. Transcription Search
-- [ ] Search highlights all matching segments
-- [ ] Clicking a match seeks video to that timestamp
+- [ ] **F05-AC1** — Search highlights all matching segments
+- [ ] **F05-AC2** — Clicking a match seeks video to that timestamp
 
 ### F06. AI Summary
-- [ ] Summary displays below video player after processing completes
-- [ ] Summary contains paragraph overview and key topics
+- [ ] **F06-AC1** — Summary displays below video player after processing completes
+- [ ] **F06-AC2** — Summary contains paragraph overview and key topics
 
 ### Cross-Feature Integration
-- [ ] Uploaded video file (F02) is correctly received and processed by pipeline (F03)
-- [ ] Transcription segments from processing (F03) display correctly in player (F04) with timestamps
-- [ ] Player transcription panel and playback position (F04) enable search-and-seek in search (F05)
-- [ ] Structured summary from processing (F03) renders correctly in summary section (F06)
+- [ ] **X-F01-F02-1** — Only a logged-in user (F01) reaches the upload page and uploads a file (F02) (F01 → F02)
+- [ ] **X-F02-F03-1** — Uploaded video file (F02) is correctly received and processed by pipeline (F03) (F02 → F03)
+- [ ] **X-F03-F04-1** — Transcription segments from processing (F03) display correctly in player (F04) with timestamps (F03 → F04)
+- [ ] **X-F04-F05-1** — Player transcription panel and playback position (F04) enable search-and-seek in search (F05) (F04 → F05)
+- [ ] **X-F03-F06-1** — Structured summary from processing (F03) renders correctly in summary section (F06) (F03 → F06)
 ````
 
 ---

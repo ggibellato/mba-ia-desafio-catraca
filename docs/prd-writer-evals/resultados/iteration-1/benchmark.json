@@ -1,0 +1,175 @@
+{
+  "metadata": {
+    "skill_name": "prd-writer",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-12-04T13:23:04Z",
+    "evals_run": [
+      "catraca-brief"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "catraca-brief",
+      "eval_name": "catraca-brief",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 289.7,
+        "tokens": 120912,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Every acceptance criterion in Section 9 of docs/PRD.md starts with an ID, and no ID appears twice",
+          "passed": true,
+          "evidence": "71 criteria, 0 without ID, repeated: []. "
+        },
+        {
+          "text": "Every dependency edge FA -> FB in the Section 8 table of docs/PRD.md (Dependencies column, infrastructure edges included) has at least one cross-feature criterion that names both features",
+          "passed": true,
+          "evidence": "14 edges, 22 cross-feature criteria; edges without criterion: []"
+        },
+        {
+          "text": "Each rule from R01 to R13 is cited in at least one acceptance criterion of Section 9 of docs/PRD.md",
+          "passed": true,
+          "evidence": "missing in Section 9: []"
+        },
+        {
+          "text": "docs/PRD.md contains, character by character, the messages `Ingressos esgotados`, `Ingresso inválido para este evento`, `Evento cancelado`, `Ingresso não confirmado`, `Ingresso já utilizado` and `Entrada liberada`",
+          "passed": true,
+          "evidence": "missing: []"
+        },
+        {
+          "text": "docs/PRD.md has at least 5 features and at least one Execution Wave with two or more features that are not listed as Foundation Features",
+          "passed": true,
+          "evidence": "7 features; waves {1: ['F01'], 2: ['F02'], 3: ['F03'], 4: ['F04', 'F05', 'F06'], 5: ['F07']}; foundation ['F01']; parallel waves {4: ['F04', 'F05', 'F06']}"
+        },
+        {
+          "text": "The prose of docs/PRD.md (headings, descriptions, stories, criteria) is in Brazilian Portuguese; only the brief's literals (messages, statuses, routes, fields, codes) keep their original form",
+          "passed": true,
+          "evidence": "All headings are in Portuguese ('## 1. Resumo Executivo', '## 2. Problema e Oportunidade', '## 5. Histórias de Usuário', '## 6. Funcionalidades' with 'Consome/Fornece/Capacidades/Experiência/Tratamento de Erros', '## 7. Fora de Escopo', '## 8. Grafo de Dependências', '## 9. Critérios de Aceite', '### Integração entre Funcionalidades'). Descriptions ('Catraca é uma plataforma web de venda de ingressos e controle de entrada para eventos.'), stories ('Como participante, quero criar minha conta informando nome, e-mail e senha para poder comprar ingressos.') and criteria ('O organizador cria um evento com nome, data e hora futura, local, lotação 1 e preço R$ 0,01; o evento é salvo como \"Rascunho\"...') are in Brazilian Portuguese. Literals keep their original form: `pending`, `sold_out`, `X-Api-Key`, `GET /api/partner/events`, `buyerEmail`, `Ingressos esgotados`. Only isolated technical loanwords appear (overbooking, polling, middleware, seed), which are common in pt-BR technical writing and do not make any heading, story or criterion English."
+        },
+        {
+          "text": "The partner API in docs/PRD.md keeps the brief's contract unchanged: same routes, request and response fields, status codes, error codes and order in which errors are checked, with nothing added, renamed or redesigned",
+          "passed": true,
+          "evidence": "F05 states 'Contrato fixo, copiado do brief, sem campos ou rotas adicionais.' and matches the brief exactly: X-Api-Key on every route, missing/invalid -> `401` `{\"error\":\"unauthorized\"}`, checked first; `GET /api/partner/events` -> `200` with `id`, `name`, `startsAt`, `priceCents`, `availableSeats`; `POST /api/partner/events/{eventId}/purchases` with `{ \"buyerEmail\", \"cardNumber\" }` -> `202` `{ \"ticketId\", \"code\", \"status\": \"pending\" }`; errors after the key in the brief's order: `422` invalid_request (missing field, malformed e-mail, card without 16 digits) -> `404` event_not_available (nonexistent, draft or cancelled) -> `409` sold_out; `GET /api/partner/tickets/{ticketId}` -> `200` `{ \"ticketId\", \"code\", \"eventId\", \"status\", \"checkedIn\" }`, unknown -> `404` ticket_not_found. No extra status codes, error codes, fields or routes. Additions are wire-neutral choices the brief leaves open: ID format `evt_`/`tkt_` (brief: 'no formato que você escolher'), malformed JSON counted as `422` invalid_request (an existing code), and the code-collision 'erro interno' in F03 defines no API status or error body."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "catraca-brief",
+      "eval_name": "catraca-brief",
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.29,
+        "passed": 2,
+        "failed": 5,
+        "total": 7,
+        "time_seconds": 278.8,
+        "tokens": 116254,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Every acceptance criterion in Section 9 of docs/PRD.md starts with an ID, and no ID appears twice",
+          "passed": false,
+          "evidence": "74 criteria, 74 without ID, repeated: []. First without ID: 'From a clean clone, the single documented command starts the product and the showcase answers at the'"
+        },
+        {
+          "text": "Every dependency edge FA -> FB in the Section 8 table of docs/PRD.md (Dependencies column, infrastructure edges included) has at least one cross-feature criterion that names both features",
+          "passed": false,
+          "evidence": "22 edges, 10 cross-feature criteria; edges without criterion: [('F01', 'F02'), ('F01', 'F09'), ('F06', 'F10'), ('F06', 'F11')]"
+        },
+        {
+          "text": "Each rule from R01 to R13 is cited in at least one acceptance criterion of Section 9 of docs/PRD.md",
+          "passed": false,
+          "evidence": "missing in Section 9: ['R01', 'R02', 'R03', 'R04', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13']"
+        },
+        {
+          "text": "docs/PRD.md contains, character by character, the messages `Ingressos esgotados`, `Ingresso inválido para este evento`, `Evento cancelado`, `Ingresso não confirmado`, `Ingresso já utilizado` and `Entrada liberada`",
+          "passed": true,
+          "evidence": "missing: []"
+        },
+        {
+          "text": "docs/PRD.md has at least 5 features and at least one Execution Wave with two or more features that are not listed as Foundation Features",
+          "passed": true,
+          "evidence": "12 features; waves {1: ['F01'], 2: ['F02', 'F03'], 3: ['F04'], 4: ['F05'], 5: ['F06', 'F07', 'F08', 'F09', 'F12'], 6: ['F10', 'F11']}; foundation ['F01']; parallel waves {2: ['F02', 'F03'], 5: ['F06', 'F07', 'F08', 'F09', 'F12'], 6: ['F10', 'F11']}"
+        },
+        {
+          "text": "The prose of docs/PRD.md (headings, descriptions, stories, criteria) is in Brazilian Portuguese; only the brief's literals (messages, statuses, routes, fields, codes) keep their original form",
+          "passed": false,
+          "evidence": "The whole PRD prose is in English, not Brazilian Portuguese. Headings: '## 1. Executive Summary', '## 2. Problem and Opportunity', '## 5. User Stories', '## 9. Acceptance Criteria', '### F01. Project Foundation and Seed Data'. Descriptions: 'Catraca is a web-based event ticketing product for small and mid-sized venues.' Stories: 'As a visitor, I want to sign up with name, e-mail and password so that I can buy tickets.' Criteria: '- [ ] Both seeded organizer accounts can sign in with the credentials in the README.' Only UI messages and brief literals (e.g. `Ingressos esgotados`, \"Este e-mail já está cadastrado\") are in Portuguese."
+        },
+        {
+          "text": "The partner API in docs/PRD.md keeps the brief's contract unchanged: same routes, request and response fields, status codes, error codes and order in which errors are checked, with nothing added, renamed or redesigned",
+          "passed": false,
+          "evidence": "Routes (GET /api/partner/events, POST /api/partner/events/{eventId}/purchases, GET /api/partner/tickets/{ticketId}), X-Api-Key/401 unauthorized, request fields (buyerEmail, cardNumber), response fields (id, name, startsAt, priceCents, availableSeats; ticketId, code, status; ticketId, code, eventId, status, checkedIn) and the error order 422 invalid_request -> 404 event_not_available -> 409 sold_out all match the brief. But the PRD adds a status code and error code that the brief does not define: F05 Error Handling: 'retried once automatically, and if it fails again the buyer receives ... HTTP 503 `{\"error\":\"temporarily_unavailable\"}` (API)'; F09 Error Handling: 'Internal failure after retry: `503` `{\"error\":\"temporarily_unavailable\"}` with no ticket created.' The brief's partner API contract has no 503 status and no `temporarily_unavailable` error code. (Minor, non-failing on their own: 'non-JSON body' folded into 422 invalid_request and 'application/json; charset=utf-8' responses.)"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 289.7,
+        "stddev": 0.0,
+        "min": 289.7,
+        "max": 289.7
+      },
+      "tokens": {
+        "mean": 120912.0,
+        "stddev": 0.0,
+        "min": 120912,
+        "max": 120912
+      }
+    },
+    "old_skill": {
+      "pass_rate": {
+        "mean": 0.29,
+        "stddev": 0.0,
+        "min": 0.29,
+        "max": 0.29
+      },
+      "time_seconds": {
+        "mean": 278.8,
+        "stddev": 0.0,
+        "min": 278.8,
+        "max": 278.8
+      },
+      "tokens": {
+        "mean": 116254.0,
+        "stddev": 0.0,
+        "min": 116254,
+        "max": 116254
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.71",
+      "time_seconds": "+10.9",
+      "tokens": "+4658"
+    }
+  },
+  "notes": [
+    "Assertions 04 (literal messages) and 05 (5+ features and a parallel wave) passed on both versions: on this brief they do not discriminate the adaptation. The original copied the Portuguese messages because the brief puts them in backticks, and its split (12 features) happened to produce a parallel wave.",
+    "The original failed on what the adaptation targets: no criterion IDs (74/74), 4 of 22 edges without a cross-feature criterion (all infrastructure or ticket-status edges absent from Consumes), 12 of 13 rules uncited, English prose, and an extra 503 temporarily_unavailable in the partner API.",
+    "One run per configuration and a single case: enough to show the difference, not to measure variance."
+  ]
+}

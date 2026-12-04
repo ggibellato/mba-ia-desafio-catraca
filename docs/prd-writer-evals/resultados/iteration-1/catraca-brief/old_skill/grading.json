@@ -1,0 +1,49 @@
+{
+  "expectations": [
+    {
+      "text": "Every acceptance criterion in Section 9 of docs/PRD.md starts with an ID, and no ID appears twice",
+      "passed": false,
+      "evidence": "74 criteria, 74 without ID, repeated: []. First without ID: 'From a clean clone, the single documented command starts the product and the showcase answers at the'"
+    },
+    {
+      "text": "Every dependency edge FA -> FB in the Section 8 table of docs/PRD.md (Dependencies column, infrastructure edges included) has at least one cross-feature criterion that names both features",
+      "passed": false,
+      "evidence": "22 edges, 10 cross-feature criteria; edges without criterion: [('F01', 'F02'), ('F01', 'F09'), ('F06', 'F10'), ('F06', 'F11')]"
+    },
+    {
+      "text": "Each rule from R01 to R13 is cited in at least one acceptance criterion of Section 9 of docs/PRD.md",
+      "passed": false,
+      "evidence": "missing in Section 9: ['R01', 'R02', 'R03', 'R04', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13']"
+    },
+    {
+      "text": "docs/PRD.md contains, character by character, the messages `Ingressos esgotados`, `Ingresso inválido para este evento`, `Evento cancelado`, `Ingresso não confirmado`, `Ingresso já utilizado` and `Entrada liberada`",
+      "passed": true,
+      "evidence": "missing: []"
+    },
+    {
+      "text": "docs/PRD.md has at least 5 features and at least one Execution Wave with two or more features that are not listed as Foundation Features",
+      "passed": true,
+      "evidence": "12 features; waves {1: ['F01'], 2: ['F02', 'F03'], 3: ['F04'], 4: ['F05'], 5: ['F06', 'F07', 'F08', 'F09', 'F12'], 6: ['F10', 'F11']}; foundation ['F01']; parallel waves {2: ['F02', 'F03'], 5: ['F06', 'F07', 'F08', 'F09', 'F12'], 6: ['F10', 'F11']}"
+    },
+    {
+      "text": "The prose of docs/PRD.md (headings, descriptions, stories, criteria) is in Brazilian Portuguese; only the brief's literals (messages, statuses, routes, fields, codes) keep their original form",
+      "passed": false,
+      "evidence": "The whole PRD prose is in English, not Brazilian Portuguese. Headings: '## 1. Executive Summary', '## 2. Problem and Opportunity', '## 5. User Stories', '## 9. Acceptance Criteria', '### F01. Project Foundation and Seed Data'. Descriptions: 'Catraca is a web-based event ticketing product for small and mid-sized venues.' Stories: 'As a visitor, I want to sign up with name, e-mail and password so that I can buy tickets.' Criteria: '- [ ] Both seeded organizer accounts can sign in with the credentials in the README.' Only UI messages and brief literals (e.g. `Ingressos esgotados`, \"Este e-mail já está cadastrado\") are in Portuguese."
+    },
+    {
+      "text": "The partner API in docs/PRD.md keeps the brief's contract unchanged: same routes, request and response fields, status codes, error codes and order in which errors are checked, with nothing added, renamed or redesigned",
+      "passed": false,
+      "evidence": "Routes (GET /api/partner/events, POST /api/partner/events/{eventId}/purchases, GET /api/partner/tickets/{ticketId}), X-Api-Key/401 unauthorized, request fields (buyerEmail, cardNumber), response fields (id, name, startsAt, priceCents, availableSeats; ticketId, code, status; ticketId, code, eventId, status, checkedIn) and the error order 422 invalid_request -> 404 event_not_available -> 409 sold_out all match the brief. But the PRD adds a status code and error code that the brief does not define: F05 Error Handling: 'retried once automatically, and if it fails again the buyer receives ... HTTP 503 `{\"error\":\"temporarily_unavailable\"}` (API)'; F09 Error Handling: 'Internal failure after retry: `503` `{\"error\":\"temporarily_unavailable\"}` with no ticket created.' The brief's partner API contract has no 503 status and no `temporarily_unavailable` error code. (Minor, non-failing on their own: 'non-JSON body' folded into 422 invalid_request and 'application/json; charset=utf-8' responses.)"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 5,
+    "total": 7,
+    "pass_rate": 0.29
+  },
+  "timing": {
+    "executor_duration_seconds": 278.8,
+    "total_duration_seconds": 278.8
+  }
+}

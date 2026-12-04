@@ -1,0 +1,49 @@
+{
+  "expectations": [
+    {
+      "text": "Every acceptance criterion in Section 9 of docs/PRD.md starts with an ID, and no ID appears twice",
+      "passed": true,
+      "evidence": "71 criteria, 0 without ID, repeated: []. "
+    },
+    {
+      "text": "Every dependency edge FA -> FB in the Section 8 table of docs/PRD.md (Dependencies column, infrastructure edges included) has at least one cross-feature criterion that names both features",
+      "passed": true,
+      "evidence": "14 edges, 22 cross-feature criteria; edges without criterion: []"
+    },
+    {
+      "text": "Each rule from R01 to R13 is cited in at least one acceptance criterion of Section 9 of docs/PRD.md",
+      "passed": true,
+      "evidence": "missing in Section 9: []"
+    },
+    {
+      "text": "docs/PRD.md contains, character by character, the messages `Ingressos esgotados`, `Ingresso inválido para este evento`, `Evento cancelado`, `Ingresso não confirmado`, `Ingresso já utilizado` and `Entrada liberada`",
+      "passed": true,
+      "evidence": "missing: []"
+    },
+    {
+      "text": "docs/PRD.md has at least 5 features and at least one Execution Wave with two or more features that are not listed as Foundation Features",
+      "passed": true,
+      "evidence": "7 features; waves {1: ['F01'], 2: ['F02'], 3: ['F03'], 4: ['F04', 'F05', 'F06'], 5: ['F07']}; foundation ['F01']; parallel waves {4: ['F04', 'F05', 'F06']}"
+    },
+    {
+      "text": "The prose of docs/PRD.md (headings, descriptions, stories, criteria) is in Brazilian Portuguese; only the brief's literals (messages, statuses, routes, fields, codes) keep their original form",
+      "passed": true,
+      "evidence": "All headings are in Portuguese ('## 1. Resumo Executivo', '## 2. Problema e Oportunidade', '## 5. Histórias de Usuário', '## 6. Funcionalidades' with 'Consome/Fornece/Capacidades/Experiência/Tratamento de Erros', '## 7. Fora de Escopo', '## 8. Grafo de Dependências', '## 9. Critérios de Aceite', '### Integração entre Funcionalidades'). Descriptions ('Catraca é uma plataforma web de venda de ingressos e controle de entrada para eventos.'), stories ('Como participante, quero criar minha conta informando nome, e-mail e senha para poder comprar ingressos.') and criteria ('O organizador cria um evento com nome, data e hora futura, local, lotação 1 e preço R$ 0,01; o evento é salvo como \"Rascunho\"...') are in Brazilian Portuguese. Literals keep their original form: `pending`, `sold_out`, `X-Api-Key`, `GET /api/partner/events`, `buyerEmail`, `Ingressos esgotados`. Only isolated technical loanwords appear (overbooking, polling, middleware, seed), which are common in pt-BR technical writing and do not make any heading, story or criterion English."
+    },
+    {
+      "text": "The partner API in docs/PRD.md keeps the brief's contract unchanged: same routes, request and response fields, status codes, error codes and order in which errors are checked, with nothing added, renamed or redesigned",
+      "passed": true,
+      "evidence": "F05 states 'Contrato fixo, copiado do brief, sem campos ou rotas adicionais.' and matches the brief exactly: X-Api-Key on every route, missing/invalid -> `401` `{\"error\":\"unauthorized\"}`, checked first; `GET /api/partner/events` -> `200` with `id`, `name`, `startsAt`, `priceCents`, `availableSeats`; `POST /api/partner/events/{eventId}/purchases` with `{ \"buyerEmail\", \"cardNumber\" }` -> `202` `{ \"ticketId\", \"code\", \"status\": \"pending\" }`; errors after the key in the brief's order: `422` invalid_request (missing field, malformed e-mail, card without 16 digits) -> `404` event_not_available (nonexistent, draft or cancelled) -> `409` sold_out; `GET /api/partner/tickets/{ticketId}` -> `200` `{ \"ticketId\", \"code\", \"eventId\", \"status\", \"checkedIn\" }`, unknown -> `404` ticket_not_found. No extra status codes, error codes, fields or routes. Additions are wire-neutral choices the brief leaves open: ID format `evt_`/`tkt_` (brief: 'no formato que você escolher'), malformed JSON counted as `422` invalid_request (an existing code), and the code-collision 'erro interno' in F03 defines no API status or error body."
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 289.7,
+    "total_duration_seconds": 289.7
+  }
+}
