@@ -28,13 +28,13 @@
   - `/scripts/`, a validação pessoal.
 
   O `.testes/`, com o progresso das validações, vai no `.gitignore`. O `CLAUDE.md` **é** versionado.
-- A pasta `scripts/` da raiz é pessoal. Os scripts do produto ficam em outro lugar (decisão da Etapa 6). Nunca crie arquivo de produto em `scripts/`: ele não seria commitado.
+- A pasta `scripts/` da raiz é pessoal. Os scripts do produto ficam em outro lugar (decidido no plano da F01). Nunca crie arquivo de produto em `scripts/`: ele não seria commitado.
 - Arquivos protegidos: não há arquivos de terceiros. A única regra de imutabilidade é a dos relatórios de avaliação (ver "Regras não negociáveis").
 - As worktrees da wave paralela têm este `CLAUDE.md`, mas não o `PLANO.md`, o `EXERCICIO.md` nem o `NOTAS.md`. Lá os implementadores trabalham com o `AGENTS.md`, o PRD e `specs/`. As regras "Do processo de estudo" valem para a sessão de coordenação, não para o implementador.
 
 # Comandos
 
-- Subir, derrubar e gates: a definir na Etapa 6 (sugestão: `npm run up`, `npm run down`, `npm run gates`). Depois de definidos, a referência é o `AGENTS.md`.
+- Subir, derrubar e gates: a definir na spec da F01, Etapa 8 (sugestão: `npm run up`, `npm run down`, `npm run gates`). Depois de definidos, a referência é o `AGENTS.md`.
 - Inicializar o Spec Kit (Etapa 1): `specify init --here --force --non-interactive --integration claude --script sh`.
 - Spec Kit, por feature: `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`. Regras do projeto: `/speckit-constitution`.
 - PRD: a skill `prd-writer` do desafio, em `.claude/skills/prd-writer/`. Para conferir as asserções estruturais: `python3 docs/prd-writer-evals/grade_prd.py docs/PRD.md .testes/grading-prd.json`.
@@ -57,7 +57,7 @@
   - a divisão em features, o grafo e as waves (Etapas 3 e 4);
   - framework, banco e testes (Etapa 5);
   - como garantir R07 sob concorrência (Etapas 5 e 14);
-  - a extensão `git` do Spec Kit (Etapa 6);
+  - a extensão `git` do Spec Kit: decidida na Etapa 6 (instalada);
   - o isolamento do avaliador, o formato do relatório e o do estado (Etapa 7);
   - a resposta assíncrona do gateway (spec da feature de compra).
 
@@ -115,10 +115,11 @@ Prioritise task continuity over conversation history.
 
 # Situação atual
 
-- Etapas 0 a 4 concluídas e enviadas (último commit `00e9324 docs: PRD auditado contra o enunciado`). Etapa 5 implementada; falta o commit `docs: constitution, stack e templates`.
+- Etapas 0 a 4 concluídas e enviadas (último commit `00e9324 docs: PRD auditado contra o enunciado`). Etapa 5 concluída e enviada (`docs: constitution, stack e templates`).
 - PRD: 7 features, waves F01 / F02 / F03 / F04 / F05 + F06 (paralela) / F07, 17 arestas, 78 critérios. O cancelamento do evento é da F02; a F06 só propaga o cancelamento aos ingressos.
 - Antes de especificar a wave paralela: decidir o esquema do ingresso, o dono das transições de status e o gatilho da propagação (tabela de colisões no `NOTAS.md`).
-- Validações escritas: etapas 0 a 5. `CONFIG["stack_termos"]` = Fastify, PostgreSQL, Vitest.
+- Validações escritas: etapas 0 a 6. `CONFIG["stack_termos"]` = Fastify, PostgreSQL, Vitest.
 - `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
 - Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
-- Próximo passo: commit da Etapa 5; depois, Etapa 6 (harness mínimo). Pendência: a extensão `git` do Spec Kit, na Etapa 6.
+- Etapa 6: o harness passa pelo ciclo da F01 (spec na Etapa 8, implementação e avaliação na Etapa 9); a validação da Etapa 6 passa quando a F01 estiver na `main` e o `CONFIG` do harness for preenchido. Extensão `git` do Spec Kit instalada: cada `/speckit-specify` cria a branch `NNN-nome` e muda para ela; voltar à `main` antes de especificar a próxima feature.
+- Próximo passo: PR das decisões da Etapa 6 (extensão `git`); depois, Etapa 7 (contrato, avaliador e estado).
