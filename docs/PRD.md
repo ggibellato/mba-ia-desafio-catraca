@@ -34,7 +34,7 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 ### A oportunidade
 
 - **Lotação estourada** → compra única, pendente desde o primeiro instante e ocupando vaga, com garantia de lotação sob concorrência compartilhada pela vitrine e pela API (F03, F04).
-- **Cancelamento que não chega** → cancelamento irreversível que tira o evento de venda, estorna e cancela os ingressos em até 10 segundos e ignora respostas tardias do gateway (F06), refletido no check-in (F05) e no painel (F07).
+- **Cancelamento que não chega** → cancelamento irreversível que tira o evento de venda (F02); propagação que estorna e cancela os ingressos em até 10 segundos e ignora respostas tardias do gateway (F06); reflexo no check-in (F05), na API (F04) e no painel (F07).
 - **Painel incoerente** → painel calculado a partir do status de cada ingresso, com o preço vigente em cada compra (F07).
 - **Integração frágil** → cada dependência entre features tem um critério de aceite próprio que prova a passagem de dados entre elas (Seção 9).
 
@@ -101,6 +101,7 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - Como organizador, quero criar um evento com nome, data e hora de início, local, lotação e preço, para começar a vendê-lo.
 - Como organizador, quero que o evento nasça como rascunho e só apareça na vitrine quando eu publicar, para revisar antes.
 - Como organizador, quero editar lotação e preço de um evento publicado, para ajustar a venda.
+- Como organizador, quero cancelar um evento publicado, para tirá-lo de venda de forma definitiva.
 - Como organizador, quero uma página de gestão com endereço próprio para cada evento, para operar tudo dele num só lugar.
 - Como organizador, quero ver só os meus eventos, para não misturar dados com outros organizadores.
 - Como visitante, quero ver na vitrine os eventos publicados e não cancelados, para escolher o que comprar.
@@ -122,11 +123,13 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - Como organizador, quero informar o código de um ingresso na página de gestão e ver uma mensagem clara, para decidir se a pessoa entra.
 - Como organizador, quero que um ingresso já usado seja barrado, para que o mesmo código não entre duas vezes.
 - Como organizador, quero que o check-in de evento cancelado não libere entrada, para não deixar gente entrar num evento que não vai acontecer.
+- Como organizador, quero que ingressos vendidos por parceiros passem pelo mesmo check-in, para ter uma única porta de entrada.
 
-### F06. Cancelamento de evento
-- Como organizador, quero cancelar um evento publicado, para encerrar as vendas de um evento que não vai acontecer.
-- Como o sistema, quero estornar os ingressos confirmados e cancelar os pendentes em até 10 segundos, para que ninguém fique com ingresso válido de evento cancelado.
+### F06. Estorno e cancelamento de ingressos
+- Como o sistema, quero estornar os ingressos confirmados e cancelar os pendentes em até 10 segundos depois que o evento é cancelado, para que ninguém fique com ingresso válido de evento cancelado.
 - Como o sistema, quero ignorar respostas do gateway que cheguem depois do cancelamento, para que o status final não seja revertido.
+- Como participante, quero ver em "Meus ingressos" que o meu ingresso foi estornado ou cancelado, para saber o que aconteceu.
+- Como parceiro, quero consultar pela API o status estornado ou cancelado dos ingressos que vendi, para avisar os compradores.
 
 ### F07. Painel do evento
 - Como organizador, quero ver Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita e Estornados na página de gestão, para acompanhar o evento.
@@ -145,10 +148,10 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - Comando de subida: a partir de um clone limpo, sobe todos os serviços em containers, aplica a estrutura do banco e carrega a seed, sem nenhum outro passo. O único pré-requisito na máquina é Linux ou macOS com Docker, Git e Node.js LTS.
 - Comando de derrubada: encerra tudo o que a subida iniciou; nenhuma porta do produto responde e nenhum container do projeto continua rodando.
 - Comando de gates: roda as checagens do projeto, testes automatizados incluídos, e passa na `main`.
-- Seed idempotente: cria dois organizadores e um participante e uma chave de parceiro; rodar de novo não gera erro nem duplica contas.
+- Seed idempotente: cria dois organizadores, um participante e uma chave de parceiro; rodar de novo não gera erro nem duplica contas.
 - Modo padrão com gateway simulado, sem nenhuma chave de pagamento real.
 - `AGENTS.md` na raiz com os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o arquivo específico da ferramenta de agente, se houver, aponta para ele.
-- Cadastro de participante: nome (obrigatório), e-mail (obrigatório, formato válido, único) e senha (obrigatória, mínimo de 8 caracteres). Não existe cadastro de organizador.
+- Cadastro de participante: nome, e-mail (formato válido, único) e senha, todos obrigatórios. Não existe cadastro de organizador.
 - Login e logout por e-mail e senha para participantes e organizadores; cada conta tem um papel (participante ou organizador).
 - Área de organizador acessível só a contas com papel de organizador; participante e visitante não acessam (R13).
 
@@ -156,13 +159,13 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - Cabeçalho com "Entrar" e "Criar conta" para visitantes; com o nome da conta e "Sair" para quem está logado; organizadores veem também o link para a área de organizador.
 - Formulário de cadastro com os campos nome, e-mail e senha; erros de validação aparecem ao lado de cada campo, sem perder o que já foi digitado.
 - Após o cadastro, o participante já entra logado e volta para a vitrine.
-- Após o login, o organizador vai para a lista dos próprios eventos e o participante para a vitrine.
+- Após o login, o organizador vai para a área de organizador e o participante para a vitrine.
 - Visitante ou participante que abre um endereço da área de organizador é levado para o login ou vê uma página de acesso negado, sem nenhum dado de evento.
 
 **Tratamento de erros:**
 - E-mail já cadastrado: "Este e-mail já está em uso"; a conta não é criada.
 - Credenciais erradas: "E-mail ou senha incorretos", sem dizer qual dos dois errou.
-- Seed rodando de novo com as contas existentes: atualiza sem duplicar e termina sem erro.
+- Seed rodando de novo com as contas existentes: não duplica e termina sem erro.
 - Porta do produto já ocupada na subida: o comando falha com uma mensagem que diz qual porta está em uso.
 - Sessão expirada ao abrir a área de organizador: volta para o login.
 
@@ -172,41 +175,44 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - F01: contas de organizador da seed (organizador A, organizador B, papel)
 
 **Provê:**
-- Evento: id, nome, data e hora de início, local, lotação, preço vigente, status do evento (rascunho, publicado, cancelado) e organizador dono (usado por F03, F04, F05, F06, F07)
-- Página de gestão do evento, com endereço próprio e acesso restrito ao organizador dono (usada por F05, F06, F07)
+- Evento: id, nome, data e hora de início, local, lotação, preço vigente, status do evento (rascunho, publicado, cancelado), momento do cancelamento e organizador dono (usado por F03, F04, F05, F06, F07)
+- Vitrine com a página de cada evento à venda e a edição de evento com a validação de lotação (usadas por F03)
+- Página de gestão do evento, com endereço próprio e acesso restrito ao organizador dono (usada por F05, F07)
 
 **Capacidades:**
 - Campos do evento (R01): nome (obrigatório), data e hora de início (obrigatória, no futuro ao criar e ao editar), local (obrigatório), lotação (inteiro, mínimo 1) e preço (em reais, maior que zero).
 - Todo evento nasce como rascunho; a ação "Publicar" o torna publicado (R02).
-- A vitrine pública lista só eventos publicados e não cancelados, com nome, data e hora, local, preço e vagas disponíveis; os demais não aparecem e não aceitam compras (R02).
-- Edição: a lotação nunca pode ficar menor que as vagas ocupadas, e aumentar é sempre aceito; a mudança de preço vale só para as compras feitas depois dela (R03).
-- Evento cancelado não pode ser editado nem republicado (R11).
+- A vitrine pública lista só eventos publicados e não cancelados, com nome, data e hora, local e preço; os demais não aparecem e não aceitam compras (R02).
+- Edição de evento não cancelado: aumentar a lotação é aceito; a mudança de preço vale só para as compras feitas depois dela (R03). A regra de que a lotação nunca fica menor que as vagas ocupadas é completada pela F03, dona das vagas.
+- Cancelamento (R11): o organizador pode cancelar um evento publicado; o cancelamento é irreversível. O evento passa a cancelado, com o momento do cancelamento registrado, sai da vitrine, não vende mais e não pode ser editado nem republicado. A propagação aos ingressos é da F06.
 - Cada evento tem uma página de gestão com endereço próprio, onde o organizador edita, publica, cancela, faz o check-in e vê o painel (R04).
-- A lista de eventos da área de organizador mostra só os eventos do organizador logado; a página de gestão de um evento de outro organizador não exibe nenhum dado dele (nome, números ou ingressos), mesmo acessada pelo endereço direto (R13).
+- A lista de eventos da área de organizador mostra só os eventos do organizador logado; a página de gestão de um evento não exibe nenhum dado dele (nome, números ou ingressos) a outro organizador, a participante ou a visitante, mesmo acessada pelo endereço direto (R13).
 
 **Experiência:**
 - Lista "Meus eventos" com nome, data, status (rascunho, publicado, cancelado) e link para a página de gestão; botão "Criar evento".
 - Formulário de criação e edição com os cinco campos; o preço é digitado em reais (ex.: 100,00) e exibido como "R$ 100,00".
-- Página de gestão com os dados do evento, o botão "Publicar" enquanto for rascunho, "Editar" enquanto não estiver cancelado, e as seções de check-in, cancelamento e painel.
-- Vitrine com um cartão por evento à venda; clicar abre a página do evento com o botão de compra.
+- Página de gestão com os dados do evento, o botão "Publicar" enquanto for rascunho, "Editar" enquanto não estiver cancelado, "Cancelar evento" enquanto estiver publicado, e as seções de check-in e painel.
+- "Cancelar evento" pede uma confirmação que explica que a ação é irreversível; depois, a página mostra o status cancelado, sem as ações de editar, publicar e cancelar.
+- Vitrine com um cartão por evento à venda; clicar abre a página do evento com a área de compra.
 
 **Tratamento de erros:**
 - Data de início no passado, ao criar ou editar: "A data de início precisa estar no futuro"; nada é salvo.
-- Lotação menor que as vagas ocupadas: "A lotação não pode ser menor que as vagas ocupadas (N)"; a lotação anterior é mantida.
 - Lotação menor que 1 ou preço menor ou igual a zero: erro no campo; nada é salvo.
-- Edição de evento cancelado: o formulário não é oferecido e uma tentativa direta é rejeitada sem alterar o evento.
-- Organizador abrindo a página de gestão de evento de outro: página de acesso negado ou "não encontrado", sem nenhum dado do evento.
+- Edição, publicação ou novo cancelamento de evento cancelado: a ação não é oferecida e uma tentativa direta é rejeitada sem alterar o evento.
+- Cancelamento de rascunho: a ação não é oferecida; rascunho não está à venda.
+- Outro organizador, participante ou visitante abrindo a página de gestão: acesso negado ou "não encontrado", sem nenhum dado do evento.
 
 ### F03. Compra na vitrine
 
 **Consome:**
 - F01: conta de participante (nome, e-mail)
-- F02: evento (id, nome, lotação, preço vigente, status do evento)
+- F02: evento (id, nome, lotação, preço vigente, status do evento); vitrine com a página de cada evento à venda; edição de evento com a validação de lotação
 
 **Provê:**
 - Núcleo de compra: validação do cartão, reserva de vaga com garantia de lotação sob concorrência, criação do ingresso pendente com código único, envio ao gateway e transição para `confirmed` ou `declined` (usado por F04)
-- Ingressos: id, código, evento, status, `checkedIn`, preço pago e canal de venda (usados por F04, F05, F06, F07)
+- Ingressos: id, código, evento, status, `checkedIn`, preço pago, canal de venda e e-mail do comprador (usados por F04, F05, F06, F07)
 - Vagas ocupadas e vagas disponíveis por evento, conforme R05 (usadas por F04, F07)
+- Transição de status do ingresso que só altera ingresso ainda pendente de evento não cancelado (usada por F06)
 
 **Capacidades:**
 - Status do ingresso, com o rótulo na interface e o valor na API:
@@ -216,10 +222,11 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
   - **cancelado** (`cancelled`): estava pendente quando o evento foi cancelado
   - **estornado** (`refunded`): estava confirmado quando o evento foi cancelado
 - Ter passado pelo check-in não é status: é a informação à parte `checkedIn`, que nasce `false`.
-- Vagas ocupadas = ingressos pendentes + confirmados; vagas disponíveis = lotação − vagas ocupadas; em evento cancelado, zero (R05).
+- Vagas ocupadas = ingressos pendentes + confirmados; vagas disponíveis = lotação − vagas ocupadas; em evento cancelado, zero (R05). A vitrine passa a mostrar as vagas disponíveis de cada evento.
+- A edição de lotação da F02 passa a rejeitar lotação menor que as vagas ocupadas (R03).
 - Cada compra é de um ingresso; nasce pendente, já ocupa vaga e é respondida sem esperar o gateway (R06).
 - Sem vaga disponível, a compra é recusada; as vagas ocupadas nunca passam da lotação, nem com compras simultâneas de qualquer canal (R07).
-- Gateway aprova → `confirmed`; recusa → `declined` e a vaga é liberada (R08). Resposta do gateway só altera ingresso que ainda está pendente.
+- Gateway aprova → `confirmed`; recusa → `declined` e a vaga é liberada (R08). Resposta do gateway só altera ingresso que ainda está pendente e cujo evento não foi cancelado; se o evento já foi cancelado, a resposta é descartada, mesmo antes de a propagação da F06 rodar (R11).
 - Gateway simulado, modo padrão, conforme o final do número do cartão:
   - final `0001`: aprovado, com resposta entre 2 e 5 segundos
   - final `0002`: recusado, com resposta entre 2 e 5 segundos
@@ -240,17 +247,20 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - Sem vaga (inclusive por compra simultânea): `Ingressos esgotados`; nenhum ingresso é criado.
 - Evento em rascunho, cancelado ou inexistente: a compra é recusada e nenhum ingresso é criado.
 - Gateway recusa: o ingresso fica recusado e a vaga volta a ficar disponível.
-- Gateway sem resposta: o ingresso permanece pendente, ocupando a vaga, até a resposta chegar.
+- Lotação reduzida abaixo das vagas ocupadas: "A lotação não pode ser menor que as vagas ocupadas (N)"; a lotação anterior é mantida.
 
 ### F04. API de parceiros
 
 **Consome:**
 - F01: chave de parceiro válida
 - F02: evento (id, nome, data e hora de início, preço vigente, status do evento)
-- F03: núcleo de compra; ingressos (id, código, evento, status, `checkedIn`); vagas disponíveis
+- F03: núcleo de compra; ingressos (id, código, evento, status, `checkedIn`, e-mail do comprador); vagas disponíveis
+
+**Provê:**
+- Ingressos vendidos pela API, com e-mail do comprador, e a consulta `GET /api/partner/tickets/{ticketId}` (usados por F05, F06, F07)
 
 **Capacidades:**
-- Contrato fixo, copiado sem alteração. Toda rota exige o cabeçalho `X-Api-Key` com a chave de parceiro documentada no README; sem ele, ou com chave inválida, a resposta é `401` com `{"error":"unauthorized"}`. Os IDs são strings.
+- Contrato fixo, copiado sem alteração. Toda rota exige o cabeçalho `X-Api-Key` com a chave de parceiro documentada no README; sem ele, ou com chave inválida, a resposta é `401` com `{"error":"unauthorized"}`. Os IDs são strings, no formato que a implementação escolher.
 - Eventos à venda (publicados e não cancelados), com `availableSeats` igual às vagas disponíveis de R05:
 
 ```
@@ -292,7 +302,7 @@ GET /api/partner/tickets/{ticketId}
 
 - Ingresso inexistente responde `404` com `{"error":"ticket_not_found"}`.
 - Compras pela API não ficam vinculadas a contas de participante, mas usam o mesmo núcleo de compra da F03 e valem para lotação, painel, check-in e cancelamento exatamente como as da vitrine.
-- `priceCents` é o preço vigente do evento em centavos; `checkedIn` reflete a marcação feita no check-in.
+- `priceCents` é o preço vigente do evento em centavos; `checkedIn` é lido do ingresso.
 
 **Experiência:**
 - Sem interface: o parceiro conversa com a API pela linha de comando ou pelo próprio sistema.
@@ -311,6 +321,7 @@ GET /api/partner/tickets/{ticketId}
 **Consome:**
 - F02: status do evento; página de gestão do evento
 - F03: ingressos (código, evento, status, `checkedIn`)
+- F04: ingressos vendidos pela API; consulta `GET /api/partner/tickets/{ticketId}`
 
 **Provê:**
 - Marcação `checkedIn` do ingresso (usada por F07)
@@ -324,7 +335,7 @@ GET /api/partner/tickets/{ticketId}
   5. Nenhuma das anteriores: `Entrada liberada`
 - Só o caso 5 altera dados: marca `checkedIn` como verdadeiro; o status do ingresso continua `confirmed`.
 - Em evento cancelado, a mensagem `Evento cancelado` pode aparecer no lugar do campo de check-in; se o campo continuar disponível, vale a lista.
-- Vale para ingressos da vitrine e da API.
+- Vale igualmente para ingressos da vitrine e da API.
 
 **Experiência:**
 - Campo "Código do ingresso" com botão "Fazer check-in" na página de gestão.
@@ -333,42 +344,42 @@ GET /api/partner/tickets/{ticketId}
 **Tratamento de erros:**
 - Dois check-ins do mesmo código ao mesmo tempo: só um resulta em `Entrada liberada`; o outro, em `Ingresso já utilizado`.
 - Código de outro evento: `Ingresso inválido para este evento`, sem revelar dados do outro evento.
-- Organizador que não é dono do evento: não alcança o check-in daquele evento (R13).
+- Quem não é o organizador dono do evento não alcança o check-in daquele evento (R13).
 
-### F06. Cancelamento de evento
+### F06. Estorno e cancelamento de ingressos
 
 **Consome:**
-- F02: evento (status do evento); página de gestão do evento
-- F03: ingressos (status)
+- F02: evento (status do evento, momento do cancelamento)
+- F03: ingressos (status); transição de status do ingresso que só altera ingresso ainda pendente de evento não cancelado
+- F04: ingressos vendidos pela API; consulta `GET /api/partner/tickets/{ticketId}`
 
 **Provê:**
-- Status do evento cancelado e ingressos com status `refunded` e `cancelled` (usados por F07)
+- Ingressos com status `refunded` e `cancelled` (usados por F07)
 
 **Capacidades:**
-- O organizador pode cancelar um evento publicado; o cancelamento é irreversível (R11).
-- Ao cancelar: o evento sai da vitrine e da listagem da API, não vende mais e não pode ser editado nem republicado (R11, R02).
-- Em até 10 segundos, os ingressos `confirmed` passam a `refunded` e os `pending` a `cancelled` (R11).
+- Em até 10 segundos depois que um evento passa a cancelado, os ingressos `confirmed` dele passam a `refunded` e os `pending` a `cancelled` (R11).
 - Resposta do gateway que chegue depois não muda o status de nenhum desses ingressos (R11).
-- Vagas disponíveis do evento cancelado passam a zero (R05).
-- Vale para ingressos da vitrine e da API.
+- Ingressos `declined` continuam `declined`; `checkedIn` não muda.
+- Vale igualmente para ingressos da vitrine e da API.
+- Compra que fique pendente durante o cancelamento também passa a `cancelled` dentro do mesmo prazo.
 
 **Experiência:**
-- Botão "Cancelar evento" na página de gestão de evento publicado; uma confirmação explica que a ação é irreversível.
-- Depois de cancelar, a página mostra o status cancelado, sem as ações de editar, publicar e cancelar.
+- Em "Meus ingressos", o participante vê os rótulos estornado e cancelado; o parceiro vê `refunded` e `cancelled` na consulta da API.
+- Recarregar a página mostra o status novo; não há atualização em tempo real.
 
 **Tratamento de erros:**
-- Tentativa de editar, publicar ou cancelar de novo um evento cancelado: rejeitada, sem alterar nada.
-- Gateway aprova ou recusa um ingresso já `cancelled` ou `refunded`: a resposta é descartada e o status não muda.
-- Compra iniciada durante o cancelamento: ou é recusada, ou nasce pendente e passa a `cancelled` no mesmo prazo de 10 segundos.
-- Organizador que não é dono do evento: não consegue cancelá-lo (R13).
+- Gateway aprova ou recusa um ingresso já `cancelled` ou `refunded`, ou um ingresso ainda pendente de evento já cancelado: a resposta é descartada, e o ingresso termina `cancelled` ou `refunded` conforme o status que tinha no momento do cancelamento.
+- Processo de propagação interrompido: ao voltar, conclui a propagação dos eventos cancelados que ficaram com ingressos `confirmed` ou `pending`.
+- Cancelamento com centenas de ingressos: todos mudam dentro dos 10 segundos.
 
 ### F07. Painel do evento
 
 **Consome:**
 - F02: evento (lotação, status do evento); página de gestão do evento
 - F03: ingressos (status, preço pago); vagas disponíveis
+- F04: ingressos vendidos pela API
 - F05: marcação `checkedIn` do ingresso
-- F06: status do evento cancelado e ingressos com status `refunded` e `cancelled`
+- F06: ingressos com status `refunded` e `cancelled`
 
 **Capacidades:**
 - Seis números na página de gestão, contando vendas da vitrine e da API (R12):
@@ -408,7 +419,7 @@ GET /api/partner/tickets/{ticketId}
 - Atualização em tempo real: recarregar a página para ver o status novo basta.
 
 **Datas**
-- Fuso horário: o produto usa um fuso único; as datas usadas têm pelo menos um dia de folga.
+- Tratamento de fusos horários: o produto usa um único fuso; as datas usadas têm pelo menos um dia de folga.
 
 ## 8. Grafo de dependências
 
@@ -418,9 +429,9 @@ GET /api/partner/tickets/{ticketId}
 | F02 | Gestão de eventos | 1 | F01 |
 | F03 | Compra na vitrine | 1 | F01, F02 |
 | F04 | API de parceiros | 1 | F01, F02, F03 |
-| F05 | Check-in | 1 | F02, F03 |
-| F06 | Cancelamento de evento | 1 | F02, F03 |
-| F07 | Painel do evento | 1 | F02, F03, F05, F06 |
+| F05 | Check-in | 1 | F02, F03, F04 |
+| F06 | Estorno e cancelamento de ingressos | 1 | F02, F03, F04 |
+| F07 | Painel do evento | 1 | F02, F03, F04, F05, F06 |
 
 ### Features de fundação
 Estas features montam a infraestrutura compartilhada do projeto. Num projeto novo, precisam ser implementadas em sequência, antes ou junto de qualquer feature que dependa delas:
@@ -434,8 +445,9 @@ Features da mesma wave podem ser construídas em paralelo. Uma wave só começa 
 - **Wave 1**: F01
 - **Wave 2**: F02
 - **Wave 3**: F03
-- **Wave 4**: F04, F05, F06
-- **Wave 5**: F07
+- **Wave 4**: F04
+- **Wave 5**: F05, F06
+- **Wave 6**: F07
 
 ### Níveis de prioridade
 - **1** = Essencial — o produto não funciona sem ela
@@ -452,10 +464,13 @@ graph TD
   F03 --> F04
   F02 --> F05[Check-in]
   F03 --> F05
-  F02 --> F06[Cancelamento]
+  F04 --> F05
+  F02 --> F06[Estorno]
   F03 --> F06
+  F04 --> F06
   F02 --> F07[Painel]
   F03 --> F07
+  F04 --> F07
   F05 --> F07
   F06 --> F07
 ```
@@ -463,15 +478,15 @@ graph TD
 ## 9. Critérios de aceite
 
 ### F01. Fundação e contas
-- [ ] **F01-AC1** — Num clone limpo, o comando de subida deixa o produto acessível, com a seed carregada, sem nenhum outro passo (Harness)
-- [ ] **F01-AC2** — Depois de derrubar, subir de novo funciona sem erro, inclusive na seed, e as credenciais da seed continuam funcionando (Harness)
-- [ ] **F01-AC3** — O comando de derrubar encerra tudo o que a subida iniciou: nenhuma porta do produto responde e nenhum container do projeto aparece em `docker ps` (Harness)
-- [ ] **F01-AC4** — O comando de gates roda testes automatizados e passa na `main` (Harness)
-- [ ] **F01-AC5** — O produto sobe e vende no modo simulado sem nenhuma chave de pagamento configurada (Harness)
-- [ ] **F01-AC6** — O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates e o mapa dos artefatos; o arquivo específico da ferramenta de agente aponta para ele (Harness)
-- [ ] **F01-AC7** — A seed cria dois organizadores e um participante; as credenciais e a chave de parceiro estão no README (Harness)
-- [ ] **F01-AC8** — Um visitante cria uma conta de participante com nome, e-mail e senha, sai e entra de novo com as mesmas credenciais; e-mail repetido é rejeitado (Harness)
-- [ ] **F01-AC9** — Participante logado e visitante não acessam nenhum endereço da área de organizador (R13)
+- [ ] **F01-AC1** — Num clone limpo, o comando de subida deixa o produto acessível, com a seed carregada, sem nenhum outro passo (Harness mínimo)
+- [ ] **F01-AC2** — Depois de derrubar, subir de novo funciona sem erro, inclusive na seed, e as credenciais da seed continuam funcionando (Harness mínimo)
+- [ ] **F01-AC3** — O comando de derrubar encerra tudo o que a subida iniciou: nenhuma porta do produto responde e nenhum container do projeto aparece em `docker ps` (Harness mínimo)
+- [ ] **F01-AC4** — O comando de gates roda testes automatizados e passa na `main` (Harness mínimo)
+- [ ] **F01-AC5** — O produto sobe sem nenhuma chave de pagamento configurada, e a configuração padrão aponta para o gateway simulado (Harness mínimo)
+- [ ] **F01-AC6** — O `AGENTS.md` da raiz tem os comandos de subir, derrubar e gates e o mapa dos artefatos; o arquivo específico da ferramenta de agente aponta para ele (Harness mínimo)
+- [ ] **F01-AC7** — A seed cria dois organizadores e um participante; as credenciais e a chave de parceiro estão no README (Harness mínimo)
+- [ ] **F01-AC8** — Um visitante cria uma conta de participante com nome, e-mail e senha, sai e entra de novo com as mesmas credenciais; e-mail repetido é rejeitado (Quem usa)
+- [ ] **F01-AC9** — Participante logado e visitante não acessam nenhum endereço da área de organizador; organizador da seed acessa (R13)
 
 ### F02. Gestão de eventos
 - [ ] **F02-AC1** — Evento criado com nome, data e hora de início, local, lotação 2 e preço R$ 100,00 é salvo como rascunho (R01, R02)
@@ -481,27 +496,32 @@ graph TD
 - [ ] **F02-AC5** — Evento publicado aceita aumento de lotação e mudança de preço (R03)
 - [ ] **F02-AC6** — Cada evento tem uma página de gestão com endereço próprio, que reabre o mesmo evento ao ser acessada diretamente (R04)
 - [ ] **F02-AC7** — Na área de organizador, o organizador B não vê o evento do organizador A na lista e, abrindo o endereço da página de gestão desse evento, não vê nenhum dado dele (R13)
+- [ ] **F02-AC8** — Logado como o participante da seed, e depois deslogado, o endereço da página de gestão de um evento não exibe nenhum dado dele (R13)
+- [ ] **F02-AC9** — Evento publicado cancelado sai da vitrine, não pode ser editado nem republicado, e a ação de cancelar não volta a ser oferecida (R11, R02)
+- [ ] **F02-AC10** — O organizador B não consegue cancelar evento do organizador A (R13)
 
 ### F03. Compra na vitrine
 - [ ] **F03-AC1** — Compra na vitrine com o cartão `4000000000000001` responde sem esperar o gateway e o ingresso aparece em "Meus ingressos" como pendente, com evento, status e código (R06, R09)
 - [ ] **F03-AC2** — Recarregando "Meus ingressos", o mesmo ingresso aparece como confirmado em até 5 segundos (R08, R09)
-- [ ] **F03-AC3** — Ingresso pendente ocupa vaga: num evento de lotação 1 com uma compra pendente, a vitrine exibe `Ingressos esgotados` (R05, R06, R07)
+- [ ] **F03-AC3** — Ingresso pendente ocupa vaga: num evento de lotação 1 com uma compra pendente de final `0003`, a vitrine exibe `Ingressos esgotados` (R05, R06, R07)
 - [ ] **F03-AC4** — Com o cartão final `0002`, o ingresso fica recusado e a vaga volta a ficar disponível (R05, R08)
 - [ ] **F03-AC5** — Sem vaga disponível, a vitrine exibe `Ingressos esgotados` no lugar da compra ou como resposta à tentativa, e nenhum ingresso é criado (R07)
-- [ ] **F03-AC6** — Cartão com menos ou mais de 16 dígitos é rejeitado antes de criar o ingresso, e as vagas disponíveis não mudam (R06)
-- [ ] **F03-AC7** — Os códigos de dois ingressos quaisquer são diferentes (R09)
-- [ ] **F03-AC8** — Com o cartão final `0003`, o ingresso continua pendente por pelo menos 30 segundos e fica confirmado depois de até 40 segundos; com o final `0004`, fica recusado no mesmo intervalo (R06, R08)
+- [ ] **F03-AC6** — Cartão com menos ou mais de 16 dígitos é rejeitado antes de criar o ingresso, e as vagas disponíveis não mudam (Gateway de pagamento simulado)
+- [ ] **F03-AC7** — Em 10 compras seguidas na vitrine, em dois eventos diferentes, os 10 códigos exibidos em "Meus ingressos" são diferentes entre si (R09)
+- [ ] **F03-AC8** — Com o cartão final `0003`, o ingresso continua pendente por pelo menos 30 segundos e fica confirmado em até 40 segundos; com o final `0004`, fica recusado no mesmo intervalo (Gateway de pagamento simulado, R08)
+- [ ] **F03-AC9** — Sem nenhuma chave de pagamento configurada, uma compra na vitrine com o cartão `4000000000000001` fica confirmada no modo padrão (Harness mínimo, Gateway de pagamento simulado)
 
 ### F04. API de parceiros
-- [ ] **F04-AC1** — `GET /api/partner/events` com a chave válida responde `200` com uma lista em que cada item tem `id`, `name`, `startsAt`, `priceCents` e `availableSeats` (R02, R05)
+- [ ] **F04-AC1** — `GET /api/partner/events` com a chave válida responde `200` com uma lista em que cada item tem `id`, `name`, `startsAt`, `priceCents` e `availableSeats`, e um evento publicado de lotação 2 sem vendas aparece com `availableSeats` 2 (R02, R05)
 - [ ] **F04-AC2** — `POST /api/partner/events/{eventId}/purchases` com corpo válido responde `202` com `ticketId`, `code` e `status` igual a `pending` (R06)
-- [ ] **F04-AC3** — `GET /api/partner/tickets/{ticketId}` responde `200` com `ticketId`, `code`, `eventId`, `status` e `checkedIn` (R09)
-- [ ] **F04-AC4** — Nas três rotas, sem o cabeçalho `X-Api-Key` e com uma chave errada, a resposta é `401` com `{"error":"unauthorized"}` (Contrato da API)
-- [ ] **F04-AC5** — Compra com `"cardNumber":"123"`, com e-mail mal formado ou com campo faltando responde `422` com `{"error":"invalid_request"}` (R06)
-- [ ] **F04-AC6** — Compra de evento inexistente responde `404` com `{"error":"event_not_available"}`, e corpo inválido para evento inexistente responde `422` (ordem dos erros) (R02)
+- [ ] **F04-AC3** — `GET /api/partner/tickets/{ticketId}` responde `200` com `ticketId`, `code`, `eventId`, `status` e `checkedIn` (API de parceiros)
+- [ ] **F04-AC4** — Nas três rotas, sem o cabeçalho `X-Api-Key` e com uma chave errada, a resposta é `401` com `{"error":"unauthorized"}` (API de parceiros)
+- [ ] **F04-AC5** — Compra com `"cardNumber":"123"`, com e-mail mal formado ou com campo faltando responde `422` com `{"error":"invalid_request"}` (API de parceiros, Gateway de pagamento simulado)
+- [ ] **F04-AC6** — Compra de evento inexistente ou em rascunho responde `404` com `{"error":"event_not_available"}`, e corpo inválido para evento inexistente responde `422` (R02, API de parceiros)
 - [ ] **F04-AC7** — Compra sem vaga responde `409` com `{"error":"sold_out"}` (R07)
-- [ ] **F04-AC8** — Consulta de `ticketId` inexistente responde `404` com `{"error":"ticket_not_found"}` (R09)
-- [ ] **F04-AC9** — Compra com o cartão `4000000000000004` responde `202` `pending`, e a consulta mostra `declined` passados 45 segundos (R06, R08)
+- [ ] **F04-AC8** — Consulta de `ticketId` inexistente responde `404` com `{"error":"ticket_not_found"}` (API de parceiros)
+- [ ] **F04-AC9** — Compra com o cartão `4000000000000004` responde `202` `pending`, e a consulta mostra `declined` passados 45 segundos (R08)
+- [ ] **F04-AC10** — Compra com o cartão `4000000000000001` fica `confirmed` na consulta em até 5 segundos (R08)
 
 ### F05. Check-in
 - [ ] **F05-AC1** — Código de ingresso confirmado sem check-in resulta em `Entrada liberada` (R10)
@@ -510,21 +530,18 @@ graph TD
 - [ ] **F05-AC4** — Código inexistente (ex.: `ZZZZZZZZ`) resulta em `Ingresso inválido para este evento` (R10)
 - [ ] **F05-AC5** — Código de ingresso de outro evento resulta em `Ingresso inválido para este evento` (R10)
 - [ ] **F05-AC6** — Em evento cancelado, código de ingresso do evento resulta em `Evento cancelado`, ou a mensagem aparece no lugar do campo (R10, R11)
-- [ ] **F05-AC7** — A ordem da lista vale: código de outro evento num evento cancelado resulta em `Ingresso inválido para este evento` (R10)
+- [ ] **F05-AC7** — Se o campo de check-in continuar disponível em evento cancelado, código de outro evento resulta em `Ingresso inválido para este evento` (R10)
 
-### F06. Cancelamento de evento
-- [ ] **F06-AC1** — Evento publicado cancelado sai da vitrine e da listagem da API (R11, R02)
-- [ ] **F06-AC2** — Evento cancelado não pode ser editado nem republicado pela página de gestão (R11)
-- [ ] **F06-AC3** — Em até 10 segundos após o cancelamento, ingressos confirmados ficam `refunded` e pendentes ficam `cancelled` (R11)
-- [ ] **F06-AC4** — Ingresso pendente com o cartão final `0003` cancelado junto com o evento continua `cancelled` passados 45 segundos da compra (R11)
-- [ ] **F06-AC5** — Vagas disponíveis do evento cancelado são zero (R05, R11)
-- [ ] **F06-AC6** — Organizador B não consegue cancelar evento do organizador A (R13)
+### F06. Estorno e cancelamento de ingressos
+- [ ] **F06-AC1** — Em até 10 segundos após o cancelamento do evento, ingressos confirmados aparecem como estornado e pendentes como cancelado em "Meus ingressos" (R11)
+- [ ] **F06-AC2** — Ingresso pendente de cartão final `0003` cancelado junto com o evento continua cancelado passados 45 segundos da compra (R11)
+- [ ] **F06-AC3** — Ingresso recusado antes do cancelamento continua recusado depois dele (R11)
 
 ### F07. Painel do evento
 - [ ] **F07-AC1** — O painel mostra os seis números com os rótulos Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita e Estornados (R12)
 - [ ] **F07-AC2** — Confirmados inclui os ingressos que já passaram pelo check-in, e Pendentes conta só os pendentes (R12)
 - [ ] **F07-AC3** — Ingressos recusados não entram em nenhum número nem na receita, e liberam vaga em Vagas disponíveis (R05, R12)
-- [ ] **F07-AC4** — Num evento de R$ 100,00 com dois ingressos confirmados, a mudança do preço para R$ 150,00 seguida de uma terceira compra confirmada resulta em Receita R$ 350,00 (R03, R12)
+- [ ] **F07-AC4** — Num evento de R$ 100,00 com dois ingressos confirmados, a mudança do preço para R$ 150,00 e da lotação para 3, seguida de uma terceira compra confirmada, resulta em Confirmados 3, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 350,00 e Estornados 0 (R03, R12)
 - [ ] **F07-AC5** — Só o organizador dono vê o painel do evento (R13)
 
 ### Integração entre features (Cross-Feature Integration)
@@ -532,17 +549,24 @@ graph TD
 - [ ] **X-F01-F03-1** — Uma conta de participante criada pela interface (F01) compra na vitrine e vê o ingresso em "Meus ingressos" (F03); visitante deslogado não consegue comprar (F01 → F03) (R06, R09)
 - [ ] **X-F02-F03-1** — Evento publicado (F02) aceita compra na vitrine (F03), e rascunho não aceita; a compra feita depois de uma mudança de preço guarda o preço novo (F02 → F03) (R02, R03)
 - [ ] **X-F02-F03-2** — Reduzir a lotação de um evento (F02) para menos que as vagas ocupadas pelas compras (F03) é rejeitado; aumentar é aceito e abre vagas na vitrine (F02 → F03) (R03, R05)
-- [ ] **X-F01-F04-1** — A chave de parceiro da seed, documentada no README (F01), é aceita pelas três rotas da API (F04); outra chave recebe `401` (F01 → F04) (Contrato da API)
+- [ ] **X-F02-F03-3** — Depois de cancelado (F02), a página do evento na vitrine, aberta pelo endereço direto, não oferece compra (F03), e uma tentativa direta de compra é recusada sem criar ingresso (F02 → F03) (R02, R11)
+- [ ] **X-F01-F04-1** — A chave de parceiro da seed, documentada no README (F01), é aceita pelas três rotas da API (F04); outra chave recebe `401` (F01 → F04) (API de parceiros)
 - [ ] **X-F02-F04-1** — Rascunho (F02) não aparece em `GET /api/partner/events` (F04); depois de publicado, aparece com `priceCents` igual ao preço vigente em centavos (ex.: `10000` para R$ 100,00) (F02 → F04) (R02)
-- [ ] **X-F03-F04-1** — Compra pela API (F04) ocupa vaga no mesmo núcleo de compra da vitrine (F03): com uma compra pendente pela API num evento de lotação 2 já com uma compra pela vitrine, `availableSeats` é 0, outra compra pela API responde `409` `sold_out` e a vitrine exibe `Ingressos esgotados` (F03 → F04) (R05, R07)
+- [ ] **X-F02-F04-2** — Depois de cancelado (F02), o evento sai de `GET /api/partner/events` e a compra dele pela API (F04) responde `404` com `{"error":"event_not_available"}` (F02 → F04) (R02, R11)
+- [ ] **X-F03-F04-1** — Compra pela API (F04) ocupa vaga no mesmo núcleo de compra da vitrine (F03): num evento de lotação 2 com uma compra confirmada pela vitrine e uma pendente pela API, `availableSeats` é 0, outra compra pela API responde `409` `sold_out` e a vitrine exibe `Ingressos esgotados` (F03 → F04) (R05, R07)
 - [ ] **X-F03-F04-2** — Em duas rodadas, cada uma num evento novo com lotação 5, 30 compras simultâneas pela API (F04) resultam em exatamente 5 respostas `202` e 25 respostas `409`, e o núcleo de compra (F03) registra 5 ingressos (F03 → F04) (R07)
 - [ ] **X-F03-F04-3** — Ingresso recusado pelo gateway (F03) aparece como `declined` na consulta da API (F04) e devolve a vaga a `availableSeats` (F03 → F04) (R08, R05)
 - [ ] **X-F02-F05-1** — O check-in (F05) aparece na página de gestão do evento (F02) e só alcança ingressos daquele evento: código de outro evento resulta em `Ingresso inválido para este evento` (F02 → F05) (R04, R10)
-- [ ] **X-F03-F05-1** — Ingresso confirmado comprado na vitrine e ingresso confirmado comprado pela API (F03) resultam em `Entrada liberada` no check-in (F05), e a consulta pela API passa a mostrar `checkedIn` verdadeiro (F03 → F05) (R09, R10)
-- [ ] **X-F02-F06-1** — Evento cancelado (F06) deixa a vitrine e a listagem da API e não pode mais ser editado pela página de gestão (F02) (F02 → F06) (R02, R11)
-- [ ] **X-F03-F06-1** — Com um ingresso pendente de cartão final `0003` e outro confirmado de final `0001` (F03), cancelar o evento (F06) leva o confirmado a `refunded` e o pendente a `cancelled` em até 10 segundos, e a resposta tardia do gateway não muda nenhum dos dois (F03 → F06) (R08, R11)
-- [ ] **X-F03-F06-2** — Depois do cancelamento (F06), compra pela API do evento responde `404` com `event_not_available` e a vitrine não oferece compra (F03) (F03 → F06) (R07, R11)
-- [ ] **X-F02-F07-1** — O painel (F07) aparece na página de gestão do evento (F02) e o organizador B, abrindo o endereço da página de gestão de um evento do organizador A, não vê nenhum número do painel (F02 → F07) (R04, R13)
-- [ ] **X-F03-F07-1** — Compras da vitrine e da API (F03) contam juntas no painel (F07): Confirmados, Pendentes, Vagas disponíveis e Receita batem com a contagem dos ingressos por status (F03 → F07) (R05, R12)
+- [ ] **X-F02-F05-2** — Depois que o organizador cancela o evento (F02), o check-in (F05) de um ingresso confirmado dele resulta em `Evento cancelado`, ou a mensagem aparece no lugar do campo (F02 → F05) (R10, R11)
+- [ ] **X-F03-F05-1** — Ingresso confirmado comprado na vitrine (F03) resulta em `Entrada liberada` no check-in (F05), e ingresso pendente da vitrine resulta em `Ingresso não confirmado` (F03 → F05) (R09, R10)
+- [ ] **X-F04-F05-1** — Ingresso confirmado comprado pela API (F04) resulta em `Entrada liberada` no check-in (F05) e a consulta da API passa a mostrar `checkedIn` `true`; ingresso da API com final `0004` ainda pendente resulta em `Ingresso não confirmado` (F04 → F05) (R10)
+- [ ] **X-F02-F06-1** — O cancelamento feito na página de gestão (F02) dispara a propagação (F06): em até 10 segundos nenhum ingresso do evento continua `confirmed` ou `pending` (F02 → F06) (R11)
+- [ ] **X-F03-F06-1** — Com um ingresso da vitrine pendente de final `0003` e outro confirmado de final `0001` (F03), cancelar o evento leva o confirmado a estornado e o pendente a cancelado (F06), e a resposta tardia do gateway não muda nenhum dos dois (F03 → F06) (R08, R11)
+- [ ] **X-F04-F06-1** — Com a página de gestão do evento aberta antes das compras, T5 (final `0003`, pendente) e T6 (final `0001`, confirmado) comprados pela API (F04), cancelar o evento por essa página antes de 30 segundos da compra de T5 leva T6 a `refunded` e T5 a `cancelled` na consulta da API em até 10 segundos (F06), e T5 continua `cancelled` passados 45 segundos da compra (F04 → F06) (R11)
+- [ ] **X-F04-F06-2** — Um ingresso comprado pela API (F04) com o cartão final `0001` logo antes do cancelamento do evento, ainda pendente no momento do cancelamento, termina `cancelled` na consulta da API em até 10 segundos e continua `cancelled` depois que o gateway responde: nunca `confirmed`, `refunded` nem `declined` (F04 → F06) (R11)
+- [ ] **X-F02-F07-1** — O painel (F07) aparece na página de gestão do evento (F02), e o organizador B, abrindo o endereço da página de gestão de um evento do organizador A, não vê nenhum número do painel (F02 → F07) (R04, R13)
+- [ ] **X-F03-F07-1** — Compras da vitrine (F03) contam no painel (F07): Confirmados, Pendentes, Vagas disponíveis e Receita batem com a contagem dos ingressos da vitrine por status (F03 → F07) (R05, R12)
+- [ ] **X-F04-F07-1** — Depois de 30 compras simultâneas pela API (F04) num evento de lotação 5 com o cartão final `0001`, o painel (F07) mostra Confirmados 5 e Vagas disponíveis 0 em até 10 segundos (F04 → F07) (R07, R12)
+- [ ] **X-F04-F07-2** — Num evento de R$ 100,00 com um ingresso confirmado da vitrine e um confirmado pela API (F04), o preço muda para R$ 150,00 e um terceiro ingresso é confirmado pela API; o painel (F07) mostra Confirmados 3 e Receita R$ 350,00 (F04 → F07) (R03, R12)
 - [ ] **X-F05-F07-1** — Depois de um `Entrada liberada` no check-in (F05), o painel (F07) mostra Check-ins 1 e mantém o ingresso em Confirmados (F05 → F07) (R10, R12)
 - [ ] **X-F06-F07-1** — Depois de cancelar um evento com um ingresso confirmado e um pendente (F06), o painel (F07) mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 0,00 e Estornados 1: o estorno sai da receita (F06 → F07) (R11, R12)

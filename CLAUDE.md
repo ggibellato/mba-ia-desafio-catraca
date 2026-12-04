@@ -113,10 +113,11 @@ Prioritise task continuity over conversation history.
 
 # Situação atual
 
-- Etapa atual: Etapa 3 (gerar o PRD), falta o commit. `docs/PRD.md` gerado com a skill `prd-writer` do desafio: 7 features, 5 waves, 14 arestas, 69 critérios; `grade_prd.py` aprova 01–05.
-- Decisões da entrevista: fundação = F01 com contas e login; API de parceiros = F04 própria; painel (F07) depende de check-in (F05) e cancelamento (F06); wave paralela = W4 (F04, F05, F06). Motivos no `NOTAS.md`.
-- Última validação bem-sucedida: `python3 scripts/validar_etapas.py --de 0 --ate 2`. Validações escritas: etapas 0 a 3.
+- Etapa atual: Etapa 4 (auditar o PRD), faltam os commits. Duas auditorias independentes (subagentes de contexto vazio) acharam 14 e 9 lacunas; a skill `prd-writer` ganhou as regras de testabilidade e de precisão das citações (asserções 08 e 09), e o PRD foi gerado de novo.
+- PRD atual: 7 features, waves F01 / F02 / F03 / F04 / F05 + F06 (paralela) / F07, 17 arestas, 78 critérios. O cancelamento do evento é da F02; a F06 só propaga o cancelamento aos ingressos.
+- Antes de especificar a wave paralela: decidir o esquema do ingresso, o dono das transições de status e o gatilho da propagação (tabela de colisões no `NOTAS.md`).
+- Última validação bem-sucedida: `python3 scripts/validar_etapas.py --de 0 --ate 3`. Validações escritas: etapas 0 a 4.
 - `docs/prd-writer-evals/` está isenta da checagem de vocabulário: o caso de teste lê o brief da cópia local do enunciado, que não é publicada.
 - Rode os scripts num terminal interativo do WSL (`bash -lic`): em shell não interativo o nvm não carrega.
-- Próximo passo: commit do PRD; depois, Etapa 4 (auditar o PRD fora da skill).
+- Próximo passo: commits `fix:` (skill) e `docs: PRD auditado contra o enunciado`; depois, Etapa 5 (stack, constitution e templates).
 - Pendências: o ajuste dos templates do Spec Kit fica para a Etapa 5; a extensão `git`, para a Etapa 6.
