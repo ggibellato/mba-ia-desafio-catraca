@@ -143,6 +143,7 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 **Provê:**
 - Contas: organizador A, organizador B e participante da seed, com e-mail e senha documentados no README, e contas de participante criadas pelo cadastro (nome, e-mail, papel) (usadas por F02, F03)
 - Chave de parceiro válida, documentada no README (usada por F04)
+- Páginas base: cabeçalho com "Entrar", "Criar conta" e "Sair", página inicial (a vitrine, ainda sem eventos) e página inicial da área de organizador, já protegida pelo papel (usadas por F02)
 
 **Capacidades:**
 - Comando de subida: a partir de um clone limpo, sobe todos os serviços em containers, aplica a estrutura do banco e carrega a seed, sem nenhum outro passo. O único pré-requisito na máquina é Linux ou macOS com Docker, Git e Node.js LTS.
@@ -172,7 +173,7 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 ### F02. Gestão de eventos
 
 **Consome:**
-- F01: contas de organizador da seed (organizador A, organizador B, papel)
+- F01: contas de organizador da seed (organizador A, organizador B, papel); páginas base (cabeçalho, página inicial e página inicial da área de organizador, protegida pelo papel)
 
 **Provê:**
 - Evento: id, nome, data e hora de início, local, lotação, preço vigente, status do evento (rascunho, publicado, cancelado), momento do cancelamento e organizador dono (usado por F03, F04, F05, F06, F07)
