@@ -1,2 +1,14 @@
-<h1>Eventos</h1>
-<p>Nenhum evento publicado.</p>
+<h1>Eventos à venda</h1>
+<% if (it.eventos.length === 0) { %>
+<p>Nenhum evento à venda no momento.</p>
+<% } else { %>
+<ul class="vitrine">
+<% for (const evento of it.eventos) { %>
+  <li>
+    <h2><a href="/eventos/<%= evento.id %>"><%= evento.nome %></a></h2>
+    <p><%= evento.quando %> · <%= evento.local %></p>
+    <p><%= evento.precoExibido %></p>
+  </li>
+<% } %>
+</ul>
+<% } %>

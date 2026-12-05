@@ -1,2 +1,21 @@
-<h1>Seus eventos</h1>
+<h1>Meus eventos</h1>
+<p><a href="/organizador/eventos/novo">Criar evento</a></p>
+<% if (it.eventos.length === 0) { %>
 <p>Nenhum evento criado.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr><th>Nome</th><th>Data</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody>
+<% for (const evento of it.eventos) { %>
+    <tr>
+      <td><%= evento.nome %></td>
+      <td><%= evento.quando %></td>
+      <td><%= evento.status %></td>
+      <td><a href="/organizador/eventos/<%= evento.id %>">Gerenciar</a></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% } %>

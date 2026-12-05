@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { abrir, type AppNoAr, cookieDaSessao, enviar, subirApp } from "./apoio-http.ts";
 
-const MARCA_DA_AREA = "Seus eventos";
+const MARCA_DA_AREA = "Meus eventos";
 const [organizadorA, organizadorB, participante] = CONTAS_SEED;
 
 let app: AppNoAr;

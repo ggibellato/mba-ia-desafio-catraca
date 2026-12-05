@@ -1,0 +1,26 @@
+<h1><%= it.evento.nome %></h1>
+<% if (it.aviso) { %>
+<p class="aviso" role="alert"><%= it.aviso %></p>
+<% } %>
+<% if (it.evento.status === "cancelado") { %>
+<p class="aviso">Evento cancelado</p>
+<% } %>
+<dl>
+  <dt>Status</dt><dd><%= it.evento.status %></dd>
+  <dt>Data e hora</dt><dd><%= it.evento.quando %></dd>
+  <dt>Local</dt><dd><%= it.evento.local %></dd>
+  <dt>Lotação</dt><dd><%= it.evento.lotacao %></dd>
+  <dt>Preço</dt><dd><%= it.evento.precoExibido %></dd>
+</dl>
+<% if (it.evento.status === "rascunho") { %>
+<form method="post" action="/organizador/eventos/<%= it.evento.id %>/publicar">
+  <button type="submit">Publicar</button>
+</form>
+<% } %>
+<% if (it.evento.status !== "cancelado") { %>
+<p><a href="/organizador/eventos/<%= it.evento.id %>/editar">Editar</a></p>
+<% } %>
+<% if (it.evento.status === "publicado") { %>
+<p><a href="/organizador/eventos/<%= it.evento.id %>/cancelar">Cancelar evento</a></p>
+<% } %>
+<p><a href="/organizador">Voltar para Meus eventos</a></p>

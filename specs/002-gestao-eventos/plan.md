@@ -87,7 +87,6 @@ specs/002-gestao-eventos/
 db/migracoes/
 └── 002_eventos.sql             # tabela eventos, checks e índices
 src/
-├── app.ts                      # registra as rotas de eventos
 ├── eventos/
 │   ├── datas.ts                # deslocamento -03:00; ler datetime-local; exibir DD/MM/AAAA HH:MM
 │   ├── formato.ts              # preço: ler reais → centavos; exibir "R$ 100,00"
@@ -95,7 +94,7 @@ src/
 │   ├── repositorio.ts          # criar, listar, buscar, publicar, editar, cancelar (UPDATE condicional)
 │   ├── rotas-vitrine.ts        # GET /, GET /eventos/:id
 │   └── rotas-organizador.ts    # /organizador e /organizador/eventos/…
-└── paginas/rotas.ts            # deixa de responder GET / e GET /organizador (passam ao módulo eventos)
+└── paginas/rotas.ts            # compõe /saude, a vitrine e a área do organizador (barreira, rotas de eventos, 404 da área)
 views/
 ├── inicio.eta                  # vitrine com os cartões
 ├── evento.eta                  # página pública do evento
