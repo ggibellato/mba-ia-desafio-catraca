@@ -25,4 +25,5 @@ COPY db ./db
 COPY views ./views
 COPY tests ./tests
 COPY ferramentas ./ferramentas
+COPY .env.example ./
 CMD ["sh", "-c", "npm run typecheck && npm run lint && npm test"]
