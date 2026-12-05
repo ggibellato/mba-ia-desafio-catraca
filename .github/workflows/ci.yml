@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  gates:
+    name: Lint, build e testes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.14.0
+          cache: npm
+
+      - name: Dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (tipos e imagem da aplicação)
+        run: |
+          npm run typecheck
+          docker build --target app --tag catraca-app:ci .
+
+      - name: Testes (gates)
+        run: npm run gates

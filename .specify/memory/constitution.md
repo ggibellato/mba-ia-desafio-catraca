@@ -71,6 +71,7 @@ Motivo: cada peça a mais é algo que o agente pode errar e que o avaliador prec
 | Servidor HTTP, páginas e API | Fastify, com páginas renderizadas no servidor por Eta | Fastify 5.12.8, Eta 4.6.1 |
 | Banco | PostgreSQL em container, driver `pg` | PostgreSQL 18.7, `pg` 8.23.1 |
 | Testes | Vitest (unidade, integração e ponta a ponta por HTTP) | Vitest 5.1.2 |
+| Lint | Biome, só como linter (regras recomendadas; avisos reprovam) | Biome 2.6.10 |
 
 - A máquina de quem avalia tem só Linux ou macOS, Docker, Git e Node.js LTS: qualquer runtime
   além do Node roda em container. No Windows, o desenvolvimento é no WSL.
@@ -89,8 +90,9 @@ Motivo: cada peça a mais é algo que o agente pode errar e que o avaliador prec
    depois de commitado. Item reprovado volta para correção e para uma nova avaliação.
 3. **Tudo entra na `main` por PR.** Cada feature trabalha na sua branch e entra na `main` por PR,
    inclusive as features de uma wave paralela.
-4. **Os gates passam antes do merge.** Os gates (testes automatizados incluídos) passam na branch
-   antes do merge, e continuam passando na `main` depois dele.
+4. **Os gates passam antes do merge.** Os gates (checagem de tipos, lint e testes automatizados)
+   passam na branch antes do merge, e continuam passando na `main` depois dele. O CI
+   (`.github/workflows/ci.yml`) roda lint, build e gates em todo PR para a `main` e em todo push nela.
 5. **O modo padrão usa o gateway simulado.** O produto sobe e vende no modo padrão com o gateway
    simulado, sem nenhuma chave de pagamento real; é esse o modo de quem avalia.
 
@@ -105,4 +107,4 @@ Motivo: cada peça a mais é algo que o agente pode errar e que o avaliador prec
   princípio ou seção é acrescentado; PATCH para redação.
 - O `AGENTS.md` é o guia de execução dos agentes e aponta para este arquivo.
 
-**Versão**: 1.0.0 | **Ratificada**: 2026-12-04 | **Última emenda**: 2026-12-04
+**Versão**: 1.1.0 | **Ratificada**: 2026-12-04 | **Última emenda**: 2026-12-05 (lint com Biome e CI)

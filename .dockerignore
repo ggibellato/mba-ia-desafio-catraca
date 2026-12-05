@@ -3,7 +3,9 @@
 !package-lock.json
 !tsconfig.json
 !vitest.config.ts
+!biome.json
 !src/
 !db/
 !views/
 !tests/
+!ferramentas/
