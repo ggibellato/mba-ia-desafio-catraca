@@ -8,6 +8,7 @@ services:
     environment:
       DATABASE_URL: postgres://catraca:catraca@banco:5432/${CATRACA_BANCO:-catraca}
       PORTA: "3000"
+      GATEWAY_MODO: ${GATEWAY_MODO:-simulado}
     ports:
       - "${CATRACA_PORTA_APP:-3000}:3000"
     networks:

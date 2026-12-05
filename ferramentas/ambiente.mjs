@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 
 export const PORTA_PADRAO = 3000;
+export const ENV_EXEMPLO = ".env.example";
 export const REDE = "catraca-rede";
 const PROJETO_BANCO = ["compose", "-p", "catraca-banco", "-f", "compose.banco.yaml"];
 
@@ -14,6 +15,11 @@ export function lerEnv(caminho = ".env") {
     if (par) valores[par[1]] = par[2].replace(/^(["'])(.*)\1$/, "$2");
   }
   return valores;
+}
+
+export function envDaWorktree(exemplo, nome) {
+  const dinamicas = [`COMPOSE_PROJECT_NAME=catraca-${nome}`, `CATRACA_BANCO=catraca_${nome.replace(/-/g, "_")}`];
+  return `${[exemplo.trimEnd(), "", "# Derivadas da branch", ...dinamicas].join("\n")}\n`;
 }
 
 export function falhar(mensagem) {

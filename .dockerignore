@@ -9,3 +9,4 @@
 !views/
 !tests/
 !ferramentas/
+!.env.example

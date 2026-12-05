@@ -44,12 +44,13 @@ npm run nova-worktree -- <branch> [base]   # cria ../<pasta do clone>-<branch> c
 cd ../<pasta do clone>-<branch> && npm run subir
 ```
 
-O `.env` da worktree (fora do Git):
+O `.env` da worktree fica fora do Git. O `nova-worktree` copia o `.env.example` versionado, que traz os valores fixos, e acrescenta as variáveis que dependem do nome da branch. Para mudar a faixa de portas de todas as worktrees novas, edite o `.env.example`; para uma worktree só, o `.env` dela.
 
 | Variável | Exemplo | Uso |
 |---|---|---|
-| `COMPOSE_PROJECT_NAME` | `catraca-f05` | nome dos containers da aplicação da worktree |
-| `CATRACA_BANCO` | `catraca_f05` | banco da worktree na instância única |
-| `CATRACA_PORTAS_APP` | `3001-3010` | faixa de portas da aplicação: a subida usa a primeira livre e informa o endereço |
+| `COMPOSE_PROJECT_NAME` | `catraca-f05` | nome dos containers da aplicação da worktree; derivada da branch |
+| `CATRACA_BANCO` | `catraca_f05` | banco da worktree na instância única; derivada da branch |
+| `CATRACA_PORTAS_APP` | `3001-3010` | faixa de portas da aplicação: a subida usa a primeira livre e informa o endereço; vem do `.env.example` |
+| `GATEWAY_MODO` | `simulado` | modo do gateway de pagamento; o único é o simulado, que já é o padrão sem `.env`; fica comentada no `.env.example` |
 
 Na worktree, `npm run derrubar` encerra só a aplicação dela; a instância de PostgreSQL só para quando nenhuma cópia a usa. Os gates de cópias diferentes podem rodar ao mesmo tempo. Para apagar o banco de uma worktree que não existe mais: `docker compose -p catraca-banco -f compose.banco.yaml exec -T banco psql -U catraca -d postgres -c "drop database <banco> with (force)"`.
