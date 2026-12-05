@@ -33,7 +33,7 @@ Cada decisão com o que foi escolhido, o porquê e as alternativas consideradas.
 
 ## 6. Preço digitado e exibido
 
-- **Decisão**: o campo aceita reais com vírgula ou ponto e até duas casas (`100`, `100,5`, `100,00`, `100.00`); vira centavos inteiros (`preco_centavos`). A exibição é `R$ 100,00`, montada por uma função própria em `src/eventos/formato.ts`: `R$`, **espaço comum**, milhar com ponto e duas casas com vírgula.
+- **Decisão**: o campo aceita reais com vírgula ou ponto e até duas casas (`100`, `100,5`, `100,00`, `100.00`); vira centavos inteiros, guardados na coluna `preco` (a unidade está no modelo de dados, `Evento.preco`). A exibição é `R$ 100,00`, montada por uma função própria em `src/eventos/formato.ts`: `R$`, **espaço comum**, milhar com ponto e duas casas com vírgula.
 - **Porquê**: centavos inteiros não têm erro de arredondamento e são o que a F04 entrega em `priceCents`. O `Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })` escreve `R$` seguido de um espaço **não separável** (U+00A0); quem avalia procura `R$ 350,00` com espaço comum no painel (fluxo do avaliador) e um `grep` ou uma comparação de texto falharia. Formatar à mão deixa o texto idêntico ao do brief.
 - **Alternativas**: `Intl` com troca do U+00A0 depois (funciona, mas depende de um detalhe da implementação do ICU); `numeric` em reais no banco (a F04 precisaria converter).
 

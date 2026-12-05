@@ -12,7 +12,7 @@ Migração nova: `db/migracoes/002_eventos.sql`. As tabelas da F01 (`contas`, `s
 | `inicio` | `timestamptz` | não nulo; no futuro ao criar e ao editar (conferido na aplicação, porque depende do relógio) | R01 |
 | `local` | `text` | não nulo, `btrim(local) <> ''` | R01 |
 | `lotacao` | `integer` | não nulo, `lotacao >= 1` | R01 |
-| `preco_centavos` | `integer` | não nulo, `preco_centavos > 0`; é o preço vigente | R01, R03 |
+| `preco` | `integer` | **em centavos** (`10000` = R$ 100,00); não nulo, `preco > 0`; é o preço vigente | R01, R03 |
 | `status` | `text` | não nulo, em `rascunho`, `publicado`, `cancelado`; padrão `rascunho` | R02, R11 |
 | `cancelado_em` | `timestamptz` | nulo até o cancelamento; `check ((status = 'cancelado') = (cancelado_em is not null))` | R11 |
 | `criado_em` | `timestamptz` | não nulo, padrão `now()` | — |
@@ -53,4 +53,4 @@ Cada ação é um `UPDATE` com `organizador_id` e o status permitido no `WHERE` 
 | `inicio` (`AAAA-MM-DDTHH:MM`) | `inicio` com deslocamento `-03:00` | obrigatório, formato válido, depois de agora |
 | `local` | `local` | obrigatório depois de tirar espaços das pontas |
 | `lotacao` | `lotacao` | inteiro ≥ 1 |
-| `preco` (`100,00`) | `preco_centavos` | número com até duas casas, vírgula ou ponto, maior que zero |
+| `preco` (`100,00`, em reais) | `preco` (em centavos) | número com até duas casas, vírgula ou ponto, maior que zero; reais × 100 |
