@@ -1,12 +1,30 @@
-import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import {
+  apagarBanco,
+  bancoNoAr,
+  criarBancoSeFaltar,
+  derrubarBanco,
+  docker,
+  lerAmbiente,
+  outrosNaRede,
+  subirBanco,
+} from "./ambiente.mjs";
 
-const projeto = ["compose", "-p", "catraca-gates", "-f", "compose.gates.yaml"];
-const docker = (...args) => spawnSync("docker", [...projeto, ...args], { stdio: "inherit" });
+const sufixo = randomBytes(3).toString("hex");
+const bancoDosTestes = `${lerAmbiente().banco}_${sufixo}`;
+const projeto = ["compose", "-p", `catraca-gates-${sufixo}`, "-f", "compose.gates.yaml"];
+const env = { ...process.env, CATRACA_BANCO_GATES: bancoDosTestes };
+
+const subiuOBanco = !bancoNoAr();
+if (subiuOBanco) subirBanco();
 
 let codigo = 1;
 try {
-  codigo = docker("run", "--rm", "--build", "gates").status ?? 1;
+  criarBancoSeFaltar(bancoDosTestes);
+  codigo = docker([...projeto, "run", "--rm", "--build", "gates"], { stdio: "inherit", env }).status ?? 1;
 } finally {
-  docker("down", "-v", "--remove-orphans");
+  docker([...projeto, "down", "--remove-orphans", "--rmi", "local"], { stdio: "inherit", env });
+  apagarBanco(bancoDosTestes);
+  if (subiuOBanco && outrosNaRede().length === 0) derrubarBanco();
 }
 process.exit(codigo);
