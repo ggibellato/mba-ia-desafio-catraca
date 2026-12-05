@@ -1,27 +1,15 @@
-name: catraca-gates
-
 services:
-  banco:
-    image: postgres:18.7
-    environment:
-      POSTGRES_USER: catraca
-      POSTGRES_PASSWORD: catraca
-      POSTGRES_DB: catraca
-    tmpfs:
-      - /var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catraca -d catraca"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
-
   gates:
     build:
       context: .
       target: teste
     environment:
-      DATABASE_URL: postgres://catraca:catraca@banco:5432/catraca
+      DATABASE_URL: postgres://catraca:catraca@banco:5432/${CATRACA_BANCO_GATES:?rode pelo npm run gates}
       NO_COLOR: "1"
-    depends_on:
-      banco:
-        condition: service_healthy
+    networks:
+      - rede
+
+networks:
+  rede:
+    name: catraca-rede
+    external: true

@@ -18,7 +18,7 @@ A F01 monta a base que todas as outras features usam: o projeto TypeScript com F
 
 **Testes**: Vitest 5.1.2 — unidade (senha), integração contra o Postgres real (migrações, seed, contas, sessões) e ponta a ponta por HTTP (cadastro, login, logout, barreira R13), com o servidor ouvindo numa porta e chamado por `fetch`.
 
-**Plataforma**: dois containers (aplicação `node:26.14.0-slim` e banco `postgres:18.7`), orquestrados por Docker Compose v2.
+**Plataforma**: containers da aplicação (`node:26.14.0-slim`) e uma única instância de banco (`postgres:18.7`, projeto `catraca-banco`) compartilhada por todas as cópias do produto na máquina (research.md §11), orquestrados por Docker Compose v2.
 
 **Tipo de projeto**: serviço web único: páginas renderizadas no servidor e, a partir da F04, a API de parceiros no mesmo processo.
 
@@ -51,7 +51,8 @@ Conferida de novo depois do desenho da Fase 1: sem violação, a tabela de compl
 | Chave de parceiro da seed | provê | F04 | tabela `chaves_parceiro`; valor no README; a F04 consulta a tabela |
 | Barreira da área de organizador | provê | F02 | `exigirOrganizador` (preHandler) em `src/sessao/sessao.ts`; toda rota sob `/organizador` o usa |
 | Páginas base | provê | F02 | `views/layout.eta` (cabeçalho), `views/inicio.eta` (`GET /`), `views/organizador/inicio.eta` (`GET /organizador`) |
-| Comandos de subir, derrubar e gates; seed; `AGENTS.md` | provê | todas | `package.json` (scripts), `compose.yaml`, `compose.gates.yaml`, `ferramentas/subir.mjs`, `ferramentas/gates.mjs`, `AGENTS.md` |
+| Comandos de subir, derrubar e gates; seed; `AGENTS.md` | provê | todas | `package.json` (scripts), `compose.yaml`, `compose.banco.yaml`, `compose.gates.yaml`, `ferramentas/*.mjs`, `AGENTS.md` |
+| Desenvolvimento em paralelo por worktree | provê | todas (wave paralela) | `.env` da worktree, `ferramentas/nova-worktree.mjs`, `ferramentas/ambiente.mjs` (research.md §11, §12) |
 
 ## Critérios cross-feature (Cross-Feature Criteria)
 
@@ -84,10 +85,14 @@ specs/001-fundacao-contas/
 package.json             # versões exatas; scripts subir, derrubar, gates, typecheck, test
 tsconfig.json            # noEmit, erasableSyntaxOnly, allowImportingTsExtensions
 Dockerfile               # estágios base, dependencias, app (produção) e teste
-compose.yaml             # name: catraca; serviços app (porta 3000) e banco (sem porta no host)
-compose.gates.yaml       # projeto catraca-gates: banco descartável + serviço gates
-ferramentas/subir.mjs    # confere a porta 3000 e sobe com docker compose up --wait
-ferramentas/gates.mjs    # roda os gates no projeto à parte e sempre o derruba (scripts do produto ficam em ferramentas/)
+compose.yaml             # name: catraca; só a aplicação (porta ${CATRACA_PORTA_APP:-3000}), na rede catraca-rede
+compose.banco.yaml       # name: catraca-banco; a instância única de PostgreSQL (volume dados, rede catraca-rede)
+compose.gates.yaml       # serviço gates, na rede catraca-rede; projeto catraca-gates-<sufixo> por execução
+ferramentas/ambiente.mjs # lê o .env, valida nomes e faixa, garante a instância e o banco, escolhe a porta
+ferramentas/subir.mjs    # instância + banco da cópia + porta (3000 ou faixa) e docker compose up --wait app
+ferramentas/derrubar.mjs # encerra a aplicação da cópia e, se ninguém mais a usa, a instância
+ferramentas/gates.mjs    # banco descartável com sufixo, gates, e sempre limpa (scripts do produto ficam em ferramentas/)
+ferramentas/nova-worktree.mjs # cria a worktree e o .env dela
 db/migracoes/
 └── 001_contas.sql       # migracoes, contas, sessoes, chaves_parceiro
 src/
