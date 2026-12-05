@@ -46,6 +46,6 @@ export function validarEvento(formulario: Record<string, string | undefined>, ag
   if (valores.preco && (preco === null || preco > MAIOR_INTEIRO_DO_BANCO)) erros.preco = MENSAGENS.precoInvalido;
   else if (preco !== null && preco <= 0) erros.preco = MENSAGENS.precoNaoPositivo;
 
-  if (Object.keys(erros).length > 0) return { ok: false, erros, valores };
-  return { ok: true, dados: { nome: valores.nome, inicio: inicio!, local: valores.local, lotacao: lotacao!, preco: preco! } };
+  if (Object.keys(erros).length > 0 || !inicio || lotacao === null || preco === null) return { ok: false, erros, valores };
+  return { ok: true, dados: { nome: valores.nome, inicio, local: valores.local, lotacao, preco } };
 }

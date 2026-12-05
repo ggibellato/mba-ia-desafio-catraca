@@ -32,7 +32,9 @@ export async function criarParticipante(
       `insert into contas (nome, email, senha_hash, papel) values ($1, $2, $3, 'participante') returning ${COLUNAS}`,
       [dados.nome, dados.email, await gerarHash(dados.senha)],
     );
-    return rows[0]!;
+    const conta = rows[0];
+    if (!conta) throw new Error("insert em contas não devolveu a linha criada");
+    return conta;
   } catch (erro) {
     if ((erro as { code?: string }).code === VIOLACAO_DE_UNICIDADE) throw new EmailEmUso();
     throw erro;

@@ -32,7 +32,9 @@ export async function criar(pool: pg.Pool, organizadorId: number, dados: DadosEv
      values ($1, $2, $3, $4, $5, $6) returning ${COLUNAS}`,
     [organizadorId, dados.nome, dados.inicio, dados.local, dados.lotacao, dados.preco],
   );
-  return rows[0]!;
+  const evento = rows[0];
+  if (!evento) throw new Error("insert em eventos não devolveu a linha criada");
+  return evento;
 }
 
 export async function listarDoOrganizador(pool: pg.Pool, organizadorId: number): Promise<Evento[]> {

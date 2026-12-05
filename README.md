@@ -10,7 +10,7 @@ Pré-requisitos: Linux ou macOS (no Windows, WSL) com Docker (Compose v2), Git e
 |---|---|
 | `npm run subir` | Constrói e sobe a aplicação e o banco, aplica a estrutura do banco e carrega a seed. Só devolve o terminal com o produto respondendo e termina com `Produto no ar em http://localhost:3000`. |
 | `npm run derrubar` | Encerra os containers e libera a porta. Os dados do banco ficam no volume, e a seed roda de novo sem erro na próxima subida. |
-| `npm run gates` | Checagem de tipos e testes automatizados, num container à parte e num banco descartável. Termina com o código de saída dos testes e não deixa container nem banco. |
+| `npm run gates` | Checagem de tipos, lint e testes automatizados, num container à parte e num banco descartável. Termina com o código de saída dos testes e não deixa container nem banco. |
 
 Nenhum dos três precisa de `npm install` antes.
 

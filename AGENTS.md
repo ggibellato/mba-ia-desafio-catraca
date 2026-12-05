@@ -10,7 +10,8 @@ Rode da raiz do repositório. Pré-requisitos: Docker (Compose v2), Git e Node.j
 |---|---|
 | `npm run subir` | Garante a instância única de PostgreSQL (`compose.banco.yaml`) e o banco da cópia, escolhe a porta (3000 sem `.env`; a primeira livre de `CATRACA_PORTAS_APP` numa worktree), constrói e sobe a aplicação, que aplica as migrações e a seed; termina com `Produto no ar em http://localhost:<porta>`. |
 | `npm run derrubar` | Encerra a aplicação da cópia e, se nenhuma outra cópia usa a instância de PostgreSQL, também a instância; o volume do banco fica. |
-| `npm run gates` | Checagem de tipos e testes (unidade, integração e ponta a ponta) num container à parte, num banco descartável `<banco>_<sufixo>` criado e apagado na instância única; sai com o código dos testes. Pode rodar ao mesmo tempo em cópias diferentes. |
+| `npm run gates` | Checagem de tipos, lint (Biome) e testes (unidade, integração e ponta a ponta) num container à parte, num banco descartável `<banco>_<sufixo>` criado e apagado na instância única; sai com o código dos testes. Pode rodar ao mesmo tempo em cópias diferentes. |
+| `npm run lint` | Só o lint (Biome, avisos reprovam); roda também dentro dos gates e no CI. |
 | `npm run nova-worktree -- <branch> [base]` | Cria a worktree `../<pasta do clone>-<branch>` com o `.env` dela (projeto de containers, banco e faixa de portas `3001-3010`). |
 
 Credenciais da seed e endereços: [`README.md`](README.md). Para consultar o banco: `docker compose -p catraca-banco -f compose.banco.yaml exec -T banco psql -U catraca -d <banco>` (`catraca` no clone principal; o `CATRACA_BANCO` do `.env` numa worktree).
@@ -22,7 +23,7 @@ As regras completas e a stack estão na constitution: [`.specify/memory/constitu
 1. Quem implementa uma feature não a avalia: a avaliação é do subagente `avaliador`, com contexto vazio.
 2. O relatório de avaliação não se altera depois de commitado.
 3. Tudo entra na `main` por PR.
-4. Os gates passam antes do merge.
+4. Os gates passam antes do merge; o CI do GitHub (lint, build e gates) roda em todo PR para a `main`.
 5. O modo padrão usa o gateway simulado, sem nenhuma chave real.
 
 ## Avaliação
@@ -47,6 +48,7 @@ As regras completas e a stack estão na constitution: [`.specify/memory/constitu
 | Containers do produto, da instância de PostgreSQL e dos gates | [`compose.yaml`](compose.yaml), [`compose.banco.yaml`](compose.banco.yaml), [`compose.gates.yaml`](compose.gates.yaml), [`Dockerfile`](Dockerfile) |
 | Migrações do banco (aplicadas na subida, em ordem) | [`db/migracoes/`](db/migracoes/) (`001_contas.sql`, `002_eventos.sql`) |
 | Código da aplicação e testes | `src/` (um módulo por domínio: `contas/`, `sessao/`, `eventos/`, `paginas/`), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
+| CI (lint, build e gates em todo PR e push na `main`) e configuração do lint | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`biome.json`](biome.json) |
 | Scripts do produto (subida, derrubada, gates e worktrees) | [`ferramentas/`](ferramentas/) — nunca em `scripts/`, que não é versionada |
 | Ensaio do protocolo de avaliação | [`docs/avaliacao/ensaio/`](docs/avaliacao/ensaio/) |
 | Skill de PRD do desafio e os testes dela | [`.claude/skills/prd-writer/`](.claude/skills/prd-writer/), [`docs/prd-writer-evals/`](docs/prd-writer-evals/) |

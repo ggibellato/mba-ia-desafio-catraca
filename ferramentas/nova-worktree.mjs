@@ -21,5 +21,5 @@ const env = [
   `CATRACA_BANCO=catraca_${nome.replace(/-/g, "_")}`,
   `CATRACA_PORTAS_APP=${FAIXA_PADRAO}`,
 ];
-writeFileSync(resolve(pasta, ".env"), env.join("\n") + "\n");
+writeFileSync(resolve(pasta, ".env"), `${env.join("\n")}\n`);
 console.log(`Worktree em ${pasta}, branch ${branch}:\n${env.join("\n")}\nNela: npm run subir`);

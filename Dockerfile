@@ -19,9 +19,10 @@ CMD ["node", "src/servidor.ts"]
 
 FROM base AS teste
 COPY --from=dependencias /app/node_modules ./node_modules
-COPY package.json package-lock.json tsconfig.json vitest.config.ts ./
+COPY package.json package-lock.json tsconfig.json vitest.config.ts biome.json ./
 COPY src ./src
 COPY db ./db
 COPY views ./views
 COPY tests ./tests
-CMD ["sh", "-c", "npm run typecheck && npm test"]
+COPY ferramentas ./ferramentas
+CMD ["sh", "-c", "npm run typecheck && npm run lint && npm test"]

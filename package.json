@@ -12,6 +12,7 @@
     "gates": "node ferramentas/gates.mjs",
     "nova-worktree": "node ferramentas/nova-worktree.mjs",
     "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome lint --error-on-warnings",
     "test": "vitest run"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "pg": "8.23.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "typescript": "7.0.2",
