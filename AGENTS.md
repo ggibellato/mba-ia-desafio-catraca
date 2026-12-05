@@ -45,8 +45,8 @@ As regras completas e a stack estão na constitution: [`.specify/memory/constitu
 | Estado do projeto (status e relatório mais recente de cada feature) | [`docs/estado.json`](docs/estado.json) |
 | Como rodar, endereços e credenciais | [`README.md`](README.md) |
 | Containers do produto, da instância de PostgreSQL e dos gates | [`compose.yaml`](compose.yaml), [`compose.banco.yaml`](compose.banco.yaml), [`compose.gates.yaml`](compose.gates.yaml), [`Dockerfile`](Dockerfile) |
-| Migrações do banco (aplicadas na subida, em ordem) | [`db/migracoes/`](db/migracoes/) |
-| Código da aplicação e testes | `src/` (um módulo por domínio), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
+| Migrações do banco (aplicadas na subida, em ordem) | [`db/migracoes/`](db/migracoes/) (`001_contas.sql`, `002_eventos.sql`) |
+| Código da aplicação e testes | `src/` (um módulo por domínio: `contas/`, `sessao/`, `eventos/`, `paginas/`), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
 | Scripts do produto (subida, derrubada, gates e worktrees) | [`ferramentas/`](ferramentas/) — nunca em `scripts/`, que não é versionada |
 | Ensaio do protocolo de avaliação | [`docs/avaliacao/ensaio/`](docs/avaliacao/ensaio/) |
 | Skill de PRD do desafio e os testes dela | [`.claude/skills/prd-writer/`](.claude/skills/prd-writer/), [`docs/prd-writer-evals/`](docs/prd-writer-evals/) |

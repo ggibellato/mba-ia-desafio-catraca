@@ -1,0 +1,9 @@
+<h1><%= it.evento.nome %></h1>
+<% if (it.evento.status === "cancelado") { %>
+<p class="aviso">Evento cancelado</p>
+<% } %>
+<dl>
+  <dt>Data e hora</dt><dd><%= it.evento.quando %></dd>
+  <dt>Local</dt><dd><%= it.evento.local %></dd>
+  <dt>Preço</dt><dd><%= it.evento.precoExibido %></dd>
+</dl>

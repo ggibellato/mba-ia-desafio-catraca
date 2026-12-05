@@ -1,0 +1,19 @@
+<h1><%= it.titulo %></h1>
+<form method="post" action="<%= it.acao %>" novalidate>
+<% const campos = [
+  { nome: "nome", rotulo: "Nome", tipo: "text" },
+  { nome: "inicio", rotulo: "Data e hora de início", tipo: "datetime-local" },
+  { nome: "local", rotulo: "Local", tipo: "text" },
+  { nome: "lotacao", rotulo: "Lotação", tipo: "number" },
+  { nome: "preco", rotulo: "Preço (R$)", tipo: "text" },
+] %>
+<% for (const campo of campos) { %>
+  <p>
+    <label for="<%= campo.nome %>"><%= campo.rotulo %></label>
+    <input id="<%= campo.nome %>" name="<%= campo.nome %>" type="<%= campo.tipo %>" value="<%= it.valores[campo.nome] %>"<% if (campo.nome === "preco") { %> placeholder="100,00"<% } %><% if (it.erros[campo.nome]) { %> aria-describedby="erro-<%= campo.nome %>" aria-invalid="true"<% } %>>
+<% if (it.erros[campo.nome]) { %>    <span id="erro-<%= campo.nome %>" class="erro"><%= it.erros[campo.nome] %></span>
+<% } %>
+  </p>
+<% } %>
+  <button type="submit"><%= it.botao %></button>
+</form>

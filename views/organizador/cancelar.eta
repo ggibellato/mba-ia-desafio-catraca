@@ -1,0 +1,7 @@
+<h1>Cancelar evento</h1>
+<p><strong><%= it.evento.nome %></strong> · <%= it.evento.quando %> · <%= it.evento.local %></p>
+<p>O cancelamento é irreversível: o evento sai da vitrine, não vende mais e não pode ser editado nem publicado de novo.</p>
+<form method="post" action="/organizador/eventos/<%= it.evento.id %>/cancelar">
+  <button type="submit">Confirmar cancelamento</button>
+</form>
+<p><a href="/organizador/eventos/<%= it.evento.id %>">Voltar sem cancelar</a></p>
