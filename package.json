@@ -8,8 +8,9 @@
   },
   "scripts": {
     "subir": "node ferramentas/subir.mjs",
-    "derrubar": "docker compose down --remove-orphans",
+    "derrubar": "node ferramentas/derrubar.mjs",
     "gates": "node ferramentas/gates.mjs",
+    "nova-worktree": "node ferramentas/nova-worktree.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

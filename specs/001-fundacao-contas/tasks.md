@@ -9,7 +9,7 @@
 ## Formato: `[ID] [P?] [História] Descrição`
 
 - **[P]**: pode rodar em paralelo (arquivos diferentes, sem dependência)
-- **[US1]…[US4]**: história da spec
+- **[US1]…[US5]**: história da spec
 
 ## Fase 1: Setup
 
@@ -95,9 +95,24 @@
 - [X] T033 Rodar `npm run gates` e conferir a contagem de testes na saída
 - [X] T034 Atualizar `docs/estado.json` (F01 em implementação) no PR de implementação
 
+## Fase 8: História 5 — Desenvolvimento em paralelo por worktree (P2, emenda de 2026-12-05)
+
+**Objetivo**: FR-023 a FR-029 e SC-007 (research.md §3, §11, §12), sem mudar o modo padrão de quem avalia.
+
+**Teste independente**: o da História 5 na spec; automatizado pelo bloco "harness em paralelo" da validação do harness e pelos itens C24 a C29 do contrato.
+
+- [X] T035 [US5] Criar `compose.banco.yaml` (`name: catraca-banco`; serviço `banco` com `postgres:18.7`, volume `dados` em `/var/lib/postgresql`, healthcheck `pg_isready`, rede `catraca-rede` com nome fixo, sem porta no host) e tirar o serviço `banco` e o volume do `compose.yaml`; no `compose.yaml`, a `app` entra na `catraca-rede` como rede externa, com `DATABASE_URL` no banco `${CATRACA_BANCO:-catraca}` e porta `${CATRACA_PORTA_APP:-3000}:3000`
+- [X] T036 [US5] Criar `ferramentas/ambiente.mjs`: ler o `.env` da cópia; validar `CATRACA_BANCO` e `CATRACA_PORTAS_APP`; garantir a instância (`up -d --wait` do `compose.banco.yaml`) e o banco da cópia (`createdb` se não existir); conferir se uma porta está livre; listar os containers ligados à `catraca-rede` fora do projeto `catraca-banco`
+- [X] T037 [US5] Reescrever `ferramentas/subir.mjs`: instância e banco; porta 3000 no modo padrão (com a checagem de porta ocupada de antes) ou a primeira livre da faixa, mantendo a porta se a aplicação da cópia já está no ar e falhando com a faixa na mensagem se ela está toda ocupada; `docker compose up -d --build --wait app`; imprimir "Produto no ar em http://localhost:<porta>"
+- [X] T038 [US5] Criar `ferramentas/derrubar.mjs` (aplicação da cópia com `--remove-orphans`; a instância só se ninguém mais estiver na `catraca-rede`) e trocar o script `derrubar` do `package.json` para ele
+- [X] T039 [US5] Reescrever `compose.gates.yaml` (só o serviço `gates`, na `catraca-rede`, banco `${CATRACA_BANCO_GATES}`) e `ferramentas/gates.mjs` (sufixo aleatório; cria o banco; projeto `catraca-gates-<sufixo>`; sempre derruba o projeto, apaga o banco e encerra a instância se foi ele que a subiu e ninguém mais a usa)
+- [X] T040 [US5] Criar `ferramentas/nova-worktree.mjs` e o script `nova-worktree` no `package.json`: worktree irmã do clone, branch criada a partir da base (padrão `HEAD`) se não existir, `.env` com `COMPOSE_PROJECT_NAME`, `CATRACA_BANCO` e `CATRACA_PORTAS_APP=3001-3010`
+- [X] T041 [US5] Atualizar o `README.md` ("Como rodar": o modo padrão sem mudança; seção "Desenvolvimento em paralelo" com o `.env` e o comando de worktree) e o `AGENTS.md` (comandos, consulta ao banco com `compose.banco.yaml`, mapa com `compose.banco.yaml`)
+- [X] T042 [US5] Rodar o teste independente da História 5 e o T021 de novo num clone limpo; conferir C1 a C29 do contrato e `npm run gates`
+
 ## Dependências
 
-- Fase 1 → Fase 2 → Fase 3 (MVP). As Fases 4, 5 e 6 dependem da Fase 2; a 6 depende da sessão criada na 5 (T028).
+- Fase 1 → Fase 2 → Fase 3 (MVP). As Fases 4, 5 e 6 dependem da Fase 2; a 6 depende da sessão criada na 5 (T028). A Fase 8 depende da Fase 3 (muda o harness dela); T035 e T036 vêm antes de T037 a T040, e T041 e T042 fecham.
 - Dentro de cada história, os testes [P] vêm primeiro e falham antes da implementação.
 
 ## Exemplos de paralelismo

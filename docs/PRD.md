@@ -151,6 +151,7 @@ O produto sobe localmente com um único comando, já com a seed carregada (dois 
 - Comando de gates: roda as checagens do projeto, testes automatizados incluídos, e passa na `main`.
 - Seed idempotente: cria dois organizadores, um participante e uma chave de parceiro; rodar de novo não gera erro nem duplica contas.
 - Modo padrão com gateway simulado, sem nenhuma chave de pagamento real.
+- Desenvolvimento em paralelo: várias cópias do produto, uma por worktree, rodam ao mesmo tempo sobre uma única instância de PostgreSQL, cada uma com o próprio banco e a própria porta; sem configuração, a cópia usa a porta 3000 (enunciado, requisito 4).
 - `AGENTS.md` na raiz com os comandos de subir, derrubar e gates, as regras do projeto e o mapa dos artefatos; o arquivo específico da ferramenta de agente, se houver, aponta para ele.
 - Cadastro de participante: nome, e-mail (formato válido, único) e senha, todos obrigatórios. Não existe cadastro de organizador.
 - Login e logout por e-mail e senha para participantes e organizadores; cada conta tem um papel (participante ou organizador).

@@ -8,11 +8,12 @@ Rode da raiz do repositório. Pré-requisitos: Docker (Compose v2), Git e Node.j
 
 | Comando | O que faz |
 |---|---|
-| `npm run subir` | Confere a porta 3000, constrói e sobe a aplicação e o banco, aplica as migrações e a seed; devolve o terminal com o produto respondendo em `http://localhost:3000`. |
-| `npm run derrubar` | Encerra os containers e libera a porta; o volume do banco fica. |
-| `npm run gates` | Checagem de tipos e testes (unidade, integração e ponta a ponta) num projeto Compose à parte (`catraca-gates`), com banco descartável; sai com o código dos testes. |
+| `npm run subir` | Garante a instância única de PostgreSQL (`compose.banco.yaml`) e o banco da cópia, escolhe a porta (3000 sem `.env`; a primeira livre de `CATRACA_PORTAS_APP` numa worktree), constrói e sobe a aplicação, que aplica as migrações e a seed; termina com `Produto no ar em http://localhost:<porta>`. |
+| `npm run derrubar` | Encerra a aplicação da cópia e, se nenhuma outra cópia usa a instância de PostgreSQL, também a instância; o volume do banco fica. |
+| `npm run gates` | Checagem de tipos e testes (unidade, integração e ponta a ponta) num container à parte, num banco descartável `<banco>_<sufixo>` criado e apagado na instância única; sai com o código dos testes. Pode rodar ao mesmo tempo em cópias diferentes. |
+| `npm run nova-worktree -- <branch> [base]` | Cria a worktree `../<pasta do clone>-<branch>` com o `.env` dela (projeto de containers, banco e faixa de portas `3001-3010`). |
 
-Credenciais da seed e endereços: [`README.md`](README.md). Para consultar o banco com o produto no ar: `docker compose exec -T banco psql -U catraca -d catraca`.
+Credenciais da seed e endereços: [`README.md`](README.md). Para consultar o banco: `docker compose -p catraca-banco -f compose.banco.yaml exec -T banco psql -U catraca -d <banco>` (`catraca` no clone principal; o `CATRACA_BANCO` do `.env` numa worktree).
 
 ## Regras do projeto
 
@@ -43,10 +44,10 @@ As regras completas e a stack estão na constitution: [`.specify/memory/constitu
 | Spec, plano, tarefas, contrato e relatórios de cada feature | `specs/NNN-nome/` (`spec.md`, `plan.md`, `tasks.md`, `contrato.md`, `avaliacoes/`) |
 | Estado do projeto (status e relatório mais recente de cada feature) | [`docs/estado.json`](docs/estado.json) |
 | Como rodar, endereços e credenciais | [`README.md`](README.md) |
-| Containers do produto e dos gates | [`compose.yaml`](compose.yaml), [`compose.gates.yaml`](compose.gates.yaml), [`Dockerfile`](Dockerfile) |
+| Containers do produto, da instância de PostgreSQL e dos gates | [`compose.yaml`](compose.yaml), [`compose.banco.yaml`](compose.banco.yaml), [`compose.gates.yaml`](compose.gates.yaml), [`Dockerfile`](Dockerfile) |
 | Migrações do banco (aplicadas na subida, em ordem) | [`db/migracoes/`](db/migracoes/) |
 | Código da aplicação e testes | `src/` (um módulo por domínio), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
-| Scripts do produto (subida e gates) | [`ferramentas/`](ferramentas/) — nunca em `scripts/`, que não é versionada |
+| Scripts do produto (subida, derrubada, gates e worktrees) | [`ferramentas/`](ferramentas/) — nunca em `scripts/`, que não é versionada |
 | Ensaio do protocolo de avaliação | [`docs/avaliacao/ensaio/`](docs/avaliacao/ensaio/) |
 | Skill de PRD do desafio e os testes dela | [`.claude/skills/prd-writer/`](.claude/skills/prd-writer/), [`docs/prd-writer-evals/`](docs/prd-writer-evals/) |
 
