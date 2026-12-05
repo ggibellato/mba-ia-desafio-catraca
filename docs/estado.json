@@ -4,7 +4,7 @@
   "features": [
     {"id": "F01", "nome": "Fundação e contas", "wave": 1, "status": "concluida", "pasta": "specs/001-fundacao-contas", "relatorio": "specs/001-fundacao-contas/avaliacoes/2026-12-05-1407.md"},
     {"id": "F02", "nome": "Gestão de eventos", "wave": 2, "status": "concluida", "pasta": "specs/002-gestao-eventos", "relatorio": "specs/002-gestao-eventos/avaliacoes/2026-12-05-1513.md"},
-    {"id": "F03", "nome": "Compra na vitrine", "wave": 3, "status": "pendente", "pasta": null, "relatorio": null},
+    {"id": "F03", "nome": "Compra na vitrine", "wave": 3, "status": "especificada", "pasta": "specs/003-compra-vitrine", "relatorio": null},
     {"id": "F04", "nome": "API de parceiros", "wave": 4, "status": "pendente", "pasta": null, "relatorio": null},
     {"id": "F05", "nome": "Check-in", "wave": 5, "status": "pendente", "pasta": null, "relatorio": null},
     {"id": "F06", "nome": "Estorno e cancelamento de ingressos", "wave": 5, "status": "pendente", "pasta": null, "relatorio": null},
