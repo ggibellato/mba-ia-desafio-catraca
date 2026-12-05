@@ -4,7 +4,15 @@ Porta de entrada dos agentes deste repositório: comandos, regras do projeto e m
 
 ## Comandos
 
-Subir, derrubar e rodar os gates: definidos e implementados pela feature F01 (Fundação e contas). Até a F01 entrar na `main`, o produto não tem comandos de execução.
+Rode da raiz do repositório. Pré-requisitos: Docker (Compose v2), Git e Node.js LTS; nenhum `npm install` antes.
+
+| Comando | O que faz |
+|---|---|
+| `npm run subir` | Confere a porta 3000, constrói e sobe a aplicação e o banco, aplica as migrações e a seed; devolve o terminal com o produto respondendo em `http://localhost:3000`. |
+| `npm run derrubar` | Encerra os containers e libera a porta; o volume do banco fica. |
+| `npm run gates` | Checagem de tipos e testes (unidade, integração e ponta a ponta) num projeto Compose à parte (`catraca-gates`), com banco descartável; sai com o código dos testes. |
+
+Credenciais da seed e endereços: [`README.md`](README.md). Para consultar o banco com o produto no ar: `docker compose exec -T banco psql -U catraca -d catraca`.
 
 ## Regras do projeto
 
@@ -34,6 +42,11 @@ As regras completas e a stack estão na constitution: [`.specify/memory/constitu
 | Templates de spec, plano, contrato e relatório | [`.specify/templates/`](.specify/templates/) |
 | Spec, plano, tarefas, contrato e relatórios de cada feature | `specs/NNN-nome/` (`spec.md`, `plan.md`, `tasks.md`, `contrato.md`, `avaliacoes/`) |
 | Estado do projeto (status e relatório mais recente de cada feature) | [`docs/estado.json`](docs/estado.json) |
+| Como rodar, endereços e credenciais | [`README.md`](README.md) |
+| Containers do produto e dos gates | [`compose.yaml`](compose.yaml), [`compose.gates.yaml`](compose.gates.yaml), [`Dockerfile`](Dockerfile) |
+| Migrações do banco (aplicadas na subida, em ordem) | [`db/migracoes/`](db/migracoes/) |
+| Código da aplicação e testes | `src/` (um módulo por domínio), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
+| Scripts do produto (subida e gates) | [`ferramentas/`](ferramentas/) — nunca em `scripts/`, que não é versionada |
 | Ensaio do protocolo de avaliação | [`docs/avaliacao/ensaio/`](docs/avaliacao/ensaio/) |
 | Skill de PRD do desafio e os testes dela | [`.claude/skills/prd-writer/`](.claude/skills/prd-writer/), [`docs/prd-writer-evals/`](docs/prd-writer-evals/) |
 

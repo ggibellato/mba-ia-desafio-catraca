@@ -1,0 +1,14 @@
+<h1>Entrar</h1>
+<% if (it.erro) { %><p class="erro" role="alert"><%= it.erro %></p>
+<% } %>
+<form method="post" action="/entrar" novalidate>
+  <p>
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" value="<%= it.valores.email ?? "" %>">
+  </p>
+  <p>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password">
+  </p>
+  <button type="submit">Entrar</button>
+</form>

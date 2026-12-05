@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= it.titulo %></title>
+</head>
+<body>
+  <header>
+    <a href="/">Catraca</a>
+    <nav>
+<% if (it.conta) { %>
+      <span><%= it.conta.nome %></span>
+<% if (it.conta.papel === "organizador") { %>
+      <a href="/organizador">Área do organizador</a>
+<% } %>
+      <form method="post" action="/sair" style="display:inline">
+        <button type="submit">Sair</button>
+      </form>
+<% } else { %>
+      <a href="/entrar">Entrar</a>
+      <a href="/criar-conta">Criar conta</a>
+<% } %>
+    </nav>
+  </header>
+  <main>
+<%~ it.body %>
+  </main>
+</body>
+</html>
