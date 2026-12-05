@@ -17,6 +17,11 @@
 - P: Em qual contrato os critérios X-F01-… são cobrados, se a F02, a F03 e a F04 ainda não existem quando a F01 é avaliada? → R: No contrato da feature consumidora (F02, F03, F04), que os executa de ponta a ponta. A F01 os declara como "provê" e entrega o que eles precisam: as contas e a chave da seed no README e a barreira da área de organizador.
 - P: Para onde vão o participante e o organizador depois do login, se a vitrine e "Meus eventos" são da F02? → R: A F01 provê as páginas base (cabeçalho, página inicial, que é a vitrine ainda sem eventos, e página inicial da área de organizador, protegida pelo papel), e a F02 as preenche. O PRD passou a citá-las no Provê da F01 e no Consome da F02.
 
+### Sessão 2026-12-05 (emenda: desenvolvimento em paralelo)
+
+- P: Como várias cópias do produto rodam ao mesmo tempo na mesma máquina, uma por worktree, sem disputar banco nem porta? → R: Uma única instância de PostgreSQL, sempre; o que muda entre cópias é o nome do banco dentro dela. O clone principal, sem configuração, usa o banco `catraca` e a porta 3000. Uma worktree tem um `.env` com o nome do banco e uma faixa de portas para cada servidor (hoje só a aplicação, ex.: `3001-3010`); a subida usa a primeira porta livre da faixa, em ordem, e informa o endereço. Os gates criam um banco descartável com um sufixo aleatório e o apagam no fim. Motivo: economizar recursos com várias worktrees no ar, como no curso.
+- P: Quem encerra a instância de PostgreSQL, se ela serve mais de uma cópia? → R: O comando de derrubar encerra a aplicação daquela cópia e também a instância, se nenhuma outra aplicação estiver ligada a ela; os gates só encerram a instância se foram eles que a subiram e ninguém mais a usa. Num clone único (o caso de quem avalia), derrubar continua encerrando tudo o que a subida iniciou.
+
 ## Cenários de uso e testes (User Scenarios & Testing) *(obrigatória)*
 
 ### História 1 - Subir, derrubar e rodar os gates com um comando cada (Prioridade: P1)
@@ -87,11 +92,33 @@ Um organizador da seed entra e vai direto para a área de organizador; o cabeça
 
 ---
 
+### História 5 - Desenvolvimento em paralelo por worktree (Prioridade: P2)
+
+Quem desenvolve abre uma worktree por feature e roda, em cada uma, uma cópia do produto ao mesmo tempo que o clone principal, cada cópia com o próprio banco e a própria porta, todas sobre uma única instância de PostgreSQL. Os gates de duas cópias rodam ao mesmo tempo sem interferir. O clone principal, sem nenhuma configuração, continua igual: porta 3000 e o banco `catraca`.
+
+**Por que esta prioridade**: a wave paralela é implementada em worktrees ao mesmo tempo (enunciado, requisito 4); sem isso, duas cópias disputam porta, containers e dados. Não muda nada para quem avalia, que usa só o clone principal.
+
+**Teste independente**: com o clone principal no ar, criar uma worktree com o comando do projeto, ocupar a primeira porta da faixa, subir a worktree e conferir o endereço informado; criar uma conta numa cópia e não encontrá-la na outra; rodar os gates nas duas ao mesmo tempo; derrubar a worktree e depois o clone principal.
+
+**Cenários de aceite (Acceptance Scenarios)**:
+
+1. **Dado** um clone sem `.env`, **quando** o comando de subida roda, **então** a aplicação usa a porta 3000 e o banco `catraca`, como na História 1
+2. **Dado** uma worktree criada pelo comando do projeto, **quando** ela é criada, **então** já tem um `.env` com o nome do banco, o nome do projeto de containers e a faixa de portas da aplicação
+3. **Dado** o clone principal no ar e a primeira porta da faixa ocupada, **quando** a subida roda na worktree, **então** a aplicação sobe na primeira porta livre da faixa, o comando informa o endereço, e as duas cópias respondem ao mesmo tempo, com uma única instância de PostgreSQL
+4. **Dado** as duas cópias no ar, **quando** uma conta é criada numa delas, **então** ela existe só no banco daquela cópia
+5. **Dado** as duas cópias, **quando** os gates rodam nas duas ao mesmo tempo, **então** os dois passam, cada um num banco descartável próprio, e nenhum desses bancos sobra depois
+6. **Dado** as duas cópias no ar, **quando** a worktree é derrubada, **então** só a aplicação dela para; o clone principal e a instância de PostgreSQL continuam; derrubando depois o clone principal, nenhum container do projeto continua rodando
+7. **Dado** uma faixa de portas toda ocupada, **quando** a subida roda na worktree, **então** ela falha com uma mensagem que cita a faixa
+
+---
+
 ### Casos de borda (Edge Cases)
 
 - Porta do produto já ocupada na subida: o comando de subida falha com uma mensagem que diz qual porta está em uso.
 - Seed rodando de novo com as contas existentes: não duplica e termina sem erro.
 - Comando de derrubar rodado com o produto já derrubado: termina sem erro.
+- `.env` com nome de banco ou faixa de portas em formato inválido: a subida falha antes de criar qualquer coisa, citando a variável.
+- Subida rodada de novo numa cópia que já está no ar: mantém a mesma porta e termina sem erro.
 - Cadastro com campo vazio ou e-mail em formato inválido: erro ao lado do campo, sem perder o que já foi digitado; a conta não é criada.
 - E-mail igual a um existente com letras maiúsculas diferentes: tratado como o mesmo e-mail ("Este e-mail já está em uso").
 - Participante logado que abre "Criar conta" ou "Entrar": volta para a vitrine.
@@ -114,6 +141,7 @@ Um organizador da seed entra e vai direto para a área de organizador; o cabeça
 | Barreira da área de organizador: só papel de organizador entra (R13) | F02 | F01-AC9, X-F01-F02-1 |
 | Páginas base: cabeçalho, página inicial (a vitrine, ainda sem eventos) e página inicial da área de organizador, protegida pelo papel | F02 | F01-AC8, F01-AC9, X-F01-F02-1 |
 | Comandos de subir, derrubar e gates; seed idempotente; `AGENTS.md` | todas | F01-AC1 a F01-AC7 |
+| Desenvolvimento em paralelo por worktree: uma instância de PostgreSQL, banco e porta por cópia, gates simultâneos | todas (wave paralela) | — (História 5; enunciado, requisito 4) |
 
 ## Requisitos (Requirements) *(obrigatória)*
 
@@ -141,6 +169,13 @@ Um organizador da seed entra e vai direto para a área de organizador; o cabeça
 - **FR-020**: O comando de subida DEVE falhar com uma mensagem que diz qual porta está em uso quando a porta do produto já estiver ocupada
 - **FR-021**: A senha NÃO DEVE ser guardada de forma legível; só se confere se a senha digitada corresponde à guardada
 - **FR-022**: O produto DEVE ter uma página inicial (a vitrine, ainda sem eventos até a F02) e uma página inicial da área de organizador, ambas com o cabeçalho, para onde o login leva cada papel (F01-AC8, F01-AC9)
+- **FR-023**: Todas as cópias do produto numa máquina DEVEM usar uma única instância de PostgreSQL; cada cópia usa um banco próprio dentro dela, pelo nome
+- **FR-024**: Sem configuração, a cópia DEVE usar a porta 3000 e o banco `catraca` (o modo de quem avalia); com um `.env`, DEVE usar o nome de banco, o nome do projeto de containers e a faixa de portas da aplicação definidos nele
+- **FR-025**: Com uma faixa de portas, a subida DEVE usar a primeira porta livre da faixa, em ordem, e informar o endereço em que a aplicação ficou; se a cópia já está no ar, mantém a porta que já usa; se a faixa está toda ocupada, falha com uma mensagem que cita a faixa
+- **FR-026**: A configuração de portas DEVE ser por servidor (hoje só a aplicação), para que um servidor a mais tenha a própria faixa sem mudar os outros
+- **FR-027**: Os gates DEVEM rodar num banco descartável, com sufixo aleatório, criado na mesma instância e apagado no fim, de modo que duas execuções simultâneas não interfiram
+- **FR-028**: O comando de derrubar DEVE encerrar a aplicação da cópia e, se nenhuma outra aplicação estiver ligada à instância de PostgreSQL, também a instância; os gates só a encerram se foram eles que a subiram e ninguém mais a usa
+- **FR-029**: O projeto DEVE ter um comando que cria uma worktree já com o `.env` dela (nome do banco e do projeto de containers derivados da branch, faixa de portas padrão `3001-3010`)
 
 ### Entidades principais (Key Entities)
 
@@ -168,6 +203,7 @@ Os três critérios dependem de uma feature que consome o que a F01 provê e que
 - **SC-004**: O comando de gates termina com sucesso e informa quantos testes automatizados rodaram (pelo menos um por história desta feature).
 - **SC-005**: Um visitante cria a conta e volta para a vitrine logado em um único envio do formulário.
 - **SC-006**: Nenhum endereço da área de organizador mostra dado algum a visitante ou participante.
+- **SC-007**: Com o clone principal e uma worktree no ar ao mesmo tempo, as duas respondem, há exatamente uma instância de PostgreSQL, e os gates das duas, rodados ao mesmo tempo, terminam com sucesso sem deixar banco descartável para trás.
 
 ## Premissas (Assumptions)
 
