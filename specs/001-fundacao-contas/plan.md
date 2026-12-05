@@ -51,7 +51,7 @@ Conferida de novo depois do desenho da Fase 1: sem violação, a tabela de compl
 | Chave de parceiro da seed | provê | F04 | tabela `chaves_parceiro`; valor no README; a F04 consulta a tabela |
 | Barreira da área de organizador | provê | F02 | `exigirOrganizador` (preHandler) em `src/sessao/sessao.ts`; toda rota sob `/organizador` o usa |
 | Páginas base | provê | F02 | `views/layout.eta` (cabeçalho), `views/inicio.eta` (`GET /`), `views/organizador/inicio.eta` (`GET /organizador`) |
-| Comandos de subir, derrubar e gates; seed; `AGENTS.md` | provê | todas | `package.json` (scripts), `compose.yaml`, `compose.gates.yaml`, `scripts/gates.mjs`, `AGENTS.md` |
+| Comandos de subir, derrubar e gates; seed; `AGENTS.md` | provê | todas | `package.json` (scripts), `compose.yaml`, `compose.gates.yaml`, `ferramentas/subir.mjs`, `ferramentas/gates.mjs`, `AGENTS.md` |
 
 ## Critérios cross-feature (Cross-Feature Criteria)
 
@@ -86,7 +86,8 @@ tsconfig.json            # noEmit, erasableSyntaxOnly, allowImportingTsExtension
 Dockerfile               # estágios base, dependencias, app (produção) e teste
 compose.yaml             # name: catraca; serviços app (porta 3000) e banco (sem porta no host)
 compose.gates.yaml       # projeto catraca-gates: banco descartável + serviço gates
-scripts/gates.mjs        # roda os gates no projeto à parte e sempre o derruba
+ferramentas/subir.mjs    # confere a porta 3000 e sobe com docker compose up --wait
+ferramentas/gates.mjs    # roda os gates no projeto à parte e sempre o derruba (scripts do produto ficam em ferramentas/)
 db/migracoes/
 └── 001_contas.sql       # migracoes, contas, sessoes, chaves_parceiro
 src/

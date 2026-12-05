@@ -4,15 +4,15 @@ Cada decisão com o que foi escolhido, o porquê e as alternativas consideradas.
 
 ## 1. Forma dos comandos do harness
 
-- **Decisão**: scripts do `package.json`: `npm run subir`, `npm run derrubar` e `npm run gates`. Nenhum deles precisa de `npm install`: `subir` e `derrubar` chamam o Docker Compose, e `gates` chama `scripts/gates.mjs`, que só usa o `node:child_process`.
+- **Decisão**: scripts do `package.json`: `npm run subir`, `npm run derrubar` e `npm run gates`. Nenhum deles precisa de `npm install`: `derrubar` chama o Docker Compose, e `subir` e `gates` chamam `ferramentas/subir.mjs` e `ferramentas/gates.mjs`, que só usam módulos do próprio Node. Os scripts do produto ficam em `ferramentas/`.
 - **Porquê**: o Node.js é garantido na máquina de quem avalia (enunciado, "Tecnologias e restrições"); os comandos ficam curtos no README e no `AGENTS.md` e cada um mora num lugar só.
 - **Alternativas**: `docker compose` direto (comandos longos e o projeto dos gates escrito por extenso); scripts shell (mais um tipo de arquivo a manter).
 
 | Comando | O que roda |
 |---|---|
-| `npm run subir` | `docker compose up -d --build --wait` |
+| `npm run subir` | `node ferramentas/subir.mjs`: confere a porta 3000 e roda `docker compose up -d --build --wait` |
 | `npm run derrubar` | `docker compose down --remove-orphans` |
-| `npm run gates` | `node scripts/gates.mjs` |
+| `npm run gates` | `node ferramentas/gates.mjs` |
 
 ## 2. A subida só devolve o terminal com o produto respondendo
 
@@ -22,7 +22,7 @@ Cada decisão com o que foi escolhido, o porquê e as alternativas consideradas.
 
 ## 3. Os gates rodam em container, num projeto à parte
 
-- **Decisão**: `compose.gates.yaml` com o nome de projeto `catraca-gates`: um Postgres descartável (dados em `tmpfs`) e o serviço `gates`, construído do estágio `teste` do Dockerfile, que roda `npm run typecheck && npm test`. O `scripts/gates.mjs` roda `docker compose -p catraca-gates -f compose.gates.yaml run --rm --build gates`, guarda o código de saída, sempre roda `down -v` desse projeto e sai com o código guardado.
+- **Decisão**: `compose.gates.yaml` com o nome de projeto `catraca-gates`: um Postgres descartável (dados em `tmpfs`) e o serviço `gates`, construído do estágio `teste` do Dockerfile, que roda `npm run typecheck && npm test`. O `ferramentas/gates.mjs` roda `docker compose -p catraca-gates -f compose.gates.yaml run --rm --build gates`, guarda o código de saída, sempre roda `down -v` desse projeto e sai com o código guardado.
 - **Porquê**: não depende da versão do Node instalada na máquina (o enunciado garante só "LTS"), testa contra o Postgres real (constitution, princípio IV) e não toca nos dados do produto no ar nem deixa container depois.
 - **Alternativas**: no host com `npm ci` (depende do Node local e de um Postgres acessível).
 
@@ -36,7 +36,7 @@ Cada decisão com o que foi escolhido, o porquê e as alternativas consideradas.
 
 - **Decisão**: `name: catraca` no `compose.yaml`; usuário e banco do Postgres `catraca` (a senha fica no próprio compose, só para a rede interna); a aplicação publica a porta 3000 (`$WEB` = `$API` = `http://localhost:3000`); o banco não publica porta no host.
 - **Porquê**: o nome fixo torna "nenhum container do projeto" verificável com `docker ps --filter label=com.docker.compose.project=catraca`, em qualquer pasta clonada. Sem porta do banco no host, não há conflito com um Postgres local e só uma porta precisa ser conferida depois de derrubar.
-- **Porta ocupada**: o próprio Docker recusa a subida com "Bind for 0.0.0.0:3000 failed: port is already allocated", que diz a porta; `npm run subir` propaga essa mensagem e o código de saída diferente de zero.
+- **Porta ocupada**: o `ferramentas/subir.mjs` tenta ouvir na porta 3000 antes do `docker compose up`. Se outro processo a ocupa, sai com código 1 e a mensagem "A porta 3000 está ocupada por outro processo…"; se quem a ocupa é a própria aplicação já no ar, segue. Não basta confiar no Docker: no Docker nativo do Linux ele recusa a porta ocupada, mas no Docker Desktop (macOS, Windows com WSL) a porta é publicada fora do ambiente de quem roda o comando, a subida termina com código 0 e o `curl` passa a falar com o outro processo.
 
 ## 6. TypeScript sem build
 
