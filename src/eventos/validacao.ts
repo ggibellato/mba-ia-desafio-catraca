@@ -12,6 +12,8 @@ export const MENSAGENS = {
   dataInvalida: "Data e hora inválidas",
   dataNoPassado: "A data de início precisa estar no futuro",
   lotacao: "A lotação precisa ser um número inteiro maior ou igual a 1",
+  lotacaoAbaixoDasVagas: (vagasOcupadas: number) =>
+    `A lotação não pode ser menor que as vagas ocupadas (${vagasOcupadas})`,
   precoInvalido: "Preço inválido: use reais, como 100,00",
   precoNaoPositivo: "O preço precisa ser maior que zero",
 } as const;
@@ -23,10 +25,18 @@ export type ResultadoDaValidacao =
   | { ok: true; dados: DadosEvento }
   | { ok: false; erros: ErrosDoFormulario; valores: ValoresDoFormulario };
 
-export function validarEvento(formulario: Record<string, string | undefined>, agora: Date): ResultadoDaValidacao {
-  const valores = Object.fromEntries(
+function valoresDigitados(formulario: Record<string, string | undefined>): ValoresDoFormulario {
+  return Object.fromEntries(
     CAMPOS_DO_EVENTO.map((campo) => [campo, (formulario[campo] ?? "").trim()]),
   ) as ValoresDoFormulario;
+}
+
+export function validarEvento(
+  formulario: Record<string, string | undefined>,
+  agora: Date,
+  vagasOcupadas = 0,
+): ResultadoDaValidacao {
+  const valores = valoresDigitados(formulario);
   const erros: ErrosDoFormulario = {};
 
   for (const campo of CAMPOS_DO_EVENTO) {
@@ -40,6 +50,8 @@ export function validarEvento(formulario: Record<string, string | undefined>, ag
   const lotacao = INTEIRO.test(valores.lotacao) ? Number(valores.lotacao) : null;
   if (valores.lotacao && (lotacao === null || lotacao < 1 || lotacao > MAIOR_INTEIRO_DO_BANCO)) {
     erros.lotacao = MENSAGENS.lotacao;
+  } else if (lotacao !== null && lotacao < vagasOcupadas) {
+    erros.lotacao = MENSAGENS.lotacaoAbaixoDasVagas(vagasOcupadas);
   }
 
   const preco = valores.preco ? lerPreco(valores.preco) : null;

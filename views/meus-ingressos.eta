@@ -1,0 +1,15 @@
+<h1>Meus ingressos</h1>
+<% if (it.ingressos.length === 0) { %>
+<p>Você ainda não tem ingressos.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr><th scope="col">Evento</th><th scope="col">Status</th><th scope="col">Código</th></tr>
+  </thead>
+  <tbody>
+<% for (const ingresso of it.ingressos) { %>
+    <tr class="ingresso"><td><a href="/eventos/<%= ingresso.eventoId %>"><%= ingresso.eventoNome %></a></td><td><%= ingresso.rotulo %></td><td><%= ingresso.codigo %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<% } %>

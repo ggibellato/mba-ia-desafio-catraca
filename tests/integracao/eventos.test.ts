@@ -12,8 +12,10 @@ import {
   listarDoOrganizador,
   publicar,
 } from "../../src/eventos/repositorio.ts";
+import { comprar } from "../../src/ingressos/compra.ts";
 import { CONTAS_SEED, rodarSeed } from "../../src/seed.ts";
 import { poolMigrado } from "../apoio.ts";
+import { contasDaSeed, eventoPublicado, pedidoDaVitrine, vagasOcupadas } from "./apoio-ingressos.ts";
 
 const VIOLACAO_DE_CHECK = "23514";
 
@@ -108,4 +110,31 @@ it("cada organizador lista e busca só os próprios eventos; à venda, só os pu
   expect(aVenda).not.toContain(rascunho.id);
   expect(await buscarDoOrganizador(pool, rascunho.id, organizadorB)).toBeNull();
   expect(await buscarDoOrganizador(pool, rascunho.id, organizadorA)).toMatchObject({ id: rascunho.id });
+});
+
+describe("a lotação não fica menor que as vagas ocupadas", () => {
+  async function eventoComDuasVagasOcupadas() {
+    const contas = await contasDaSeed(pool);
+    const id = await eventoPublicado(pool, contas.organizador, 3);
+    const compra = () => comprar(pool, pedidoDaVitrine(contas, id), { agora: new Date(), sortear: () => 0, fatorAtraso: 1 });
+    await compra();
+    await compra();
+    return { id, organizador: contas.organizador, compra };
+  }
+
+  it("editar para uma lotação menor que as vagas ocupadas não muda nada", async () => {
+    const { id, organizador } = await eventoComDuasVagasOcupadas();
+
+    expect(await editar(pool, id, organizador, { ...dados("Lotação 1"), lotacao: 1 })).toBe(false);
+    expect((await buscarPorId(pool, id))!.lotacao).toBe(3);
+  });
+
+  it.each([1, 2, 3, 4, 5])("rodada %i: editar para 2 e comprar ao mesmo tempo nunca passam da lotação", async () => {
+    const { id, organizador, compra } = await eventoComDuasVagasOcupadas();
+
+    await Promise.all([editar(pool, id, organizador, { ...dados("Corrida"), lotacao: 2 }), compra()]);
+
+    const evento = (await buscarPorId(pool, id))!;
+    expect(await vagasOcupadas(pool, id)).toBeLessThanOrEqual(evento.lotacao);
+  });
 });
