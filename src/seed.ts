@@ -1,5 +1,5 @@
 import type pg from "pg";
-import { gerarHash } from "./contas/senha.ts";
+import { buscarPorEmail, criarConta, EmailEmUso } from "./contas/repositorio.ts";
 
 export const CONTAS_SEED = [
   { nome: "Organizador A", email: "organizador.a@catraca.local", senha: "catraca-org-a", papel: "organizador" },
@@ -10,13 +10,12 @@ export const CONTAS_SEED = [
 export const CHAVE_PARCEIRO_SEED = { chave: "catraca-parceiro-demo", nome: "Parceiro de demonstração" } as const;
 
 export async function rodarSeed(pool: pg.Pool): Promise<void> {
-  for (const conta of CONTAS_SEED) {
-    const existente = await pool.query("select 1 from contas where lower(email) = lower($1)", [conta.email]);
-    if (existente.rowCount) continue;
-    await pool.query(
-      "insert into contas (nome, email, senha_hash, papel) values ($1, $2, $3, $4) on conflict do nothing",
-      [conta.nome, conta.email, await gerarHash(conta.senha), conta.papel],
-    );
+  for (const { papel, ...dados } of CONTAS_SEED) {
+    if (await buscarPorEmail(pool, dados.email)) continue;
+    // Outra seed rodando ao mesmo tempo pode criar a conta entre a busca e o insert.
+    await criarConta(pool, dados, papel).catch((erro: unknown) => {
+      if (!(erro instanceof EmailEmUso)) throw erro;
+    });
   }
   await pool.query("insert into chaves_parceiro (chave, nome) values ($1, $2) on conflict do nothing", [
     CHAVE_PARCEIRO_SEED.chave,

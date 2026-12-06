@@ -1,6 +1,6 @@
 import type pg from "pg";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { criarParticipante, EmailEmUso } from "../../src/contas/repositorio.ts";
+import { criarConta, EmailEmUso } from "../../src/contas/repositorio.ts";
 import { poolMigrado } from "../apoio.ts";
 import { emailNovo } from "../ponta-a-ponta/apoio-http.ts";
 
@@ -12,7 +12,7 @@ afterAll(() => pool.end());
 
 it("o cadastro grava a conta como participante e a senha só como hash scrypt", async () => {
   const email = emailNovo();
-  const conta = await criarParticipante(pool, { nome: "Ana", email, senha: "senha-da-ana" });
+  const conta = await criarConta(pool, { nome: "Ana", email, senha: "senha-da-ana" }, "participante");
 
   expect(conta).toMatchObject({ nome: "Ana", email, papel: "participante" });
   const { rows } = await pool.query("select papel, senha_hash from contas where id = $1", [conta.id]);
@@ -23,9 +23,9 @@ it("o cadastro grava a conta como participante e a senha só como hash scrypt", 
 
 it("o mesmo e-mail com outras maiúsculas é recusado", async () => {
   const email = emailNovo();
-  await criarParticipante(pool, { nome: "Bia", email, senha: "x" });
+  await criarConta(pool, { nome: "Bia", email, senha: "x" }, "participante");
 
-  await expect(criarParticipante(pool, { nome: "Outra", email: email.toUpperCase(), senha: "y" })).rejects.toBeInstanceOf(
+  await expect(criarConta(pool, { nome: "Outra", email: email.toUpperCase(), senha: "y" }, "participante")).rejects.toBeInstanceOf(
     EmailEmUso,
   );
 });

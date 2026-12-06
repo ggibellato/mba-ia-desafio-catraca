@@ -1,5 +1,6 @@
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { VIOLACAO_DE_CHECK } from "../../src/banco/erros-pg.ts";
 import { buscarPorEmail } from "../../src/contas/repositorio.ts";
 import {
   buscarDoOrganizador,
@@ -16,8 +17,6 @@ import { comprar } from "../../src/ingressos/compra.ts";
 import { CONTAS_SEED, rodarSeed } from "../../src/seed.ts";
 import { poolMigrado } from "../apoio.ts";
 import { contasDaSeed, eventoPublicado, pedidoDaVitrine, vagasOcupadas } from "./apoio-ingressos.ts";
-
-const VIOLACAO_DE_CHECK = "23514";
 
 let pool: pg.Pool;
 let organizadorA: number;

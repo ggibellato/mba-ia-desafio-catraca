@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { encerrarSessao, iniciarSessao } from "../sessao/sessao.ts";
-import { buscarPorEmail, criarParticipante, EmailEmUso } from "./repositorio.ts";
+import { buscarPorEmail, criarConta, EmailEmUso } from "./repositorio.ts";
 import { conferirSenha } from "./senha.ts";
 
 type Formulario = Record<string, string | undefined>;
@@ -41,7 +41,7 @@ export async function rotasContas(app: FastifyInstance, { pool }: { pool: pg.Poo
     const erros = validarCadastro(nome, email, senha);
     if (Object.keys(erros).length > 0) return pagina(erros);
     try {
-      const conta = await criarParticipante(pool, { nome, email, senha });
+      const conta = await criarConta(pool, { nome, email, senha }, "participante");
       await iniciarSessao(pool, reply, conta.id);
       return reply.redirect("/", 303);
     } catch (erro) {
