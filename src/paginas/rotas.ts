@@ -10,7 +10,8 @@ async function areaDoOrganizador(app: FastifyInstance, { pool }: { pool: pg.Pool
   app.addHook("preHandler", exigirOrganizador);
   await app.register(rotasDoOrganizador, { pool });
 
-  app.get("/*", async (request, reply) => naoEncontrada(reply, request.conta));
+  // Vale para qualquer método e endereço da área; o preHandler acima roda antes dele.
+  app.setNotFoundHandler((request, reply) => naoEncontrada(reply, request.conta));
 }
 
 export async function rotasPaginas(

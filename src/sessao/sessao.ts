@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
 import type { Conta } from "../contas/repositorio.ts";
+import { acessoNegado } from "../paginas/respostas.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -55,10 +56,7 @@ async function exigirPapel(
   reply: FastifyReply,
 ): Promise<FastifyReply | undefined> {
   if (!request.conta) return reply.redirect("/entrar", 303);
-  if (request.conta.papel !== papel) {
-    const pagina = await reply.viewAsync("acesso-negado.eta", { titulo: "Acesso negado", conta: request.conta });
-    return reply.code(403).type("text/html; charset=utf-8").send(pagina);
-  }
+  if (request.conta.papel !== papel) return acessoNegado(reply, request.conta, papel);
   return undefined;
 }
 

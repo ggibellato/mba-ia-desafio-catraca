@@ -78,7 +78,9 @@ describe("com o gateway acelerado", () => {
 
     const compra = await comprarPelaVitrine(app.base, cookieOrganizador, id);
     expect(compra.status).toBe(403);
-    expect(await compra.text()).toContain("Acesso negado");
+    const negada = await compra.text();
+    expect(negada).toContain("Acesso negado");
+    expect(negada).toContain("Esta área é só para participantes.");
     expect(await contarIngressos(app.pool, id)).toBe(0);
   });
 

@@ -30,6 +30,18 @@ describe("organizadores da seed", () => {
       expect(pagina).toContain('href="/organizador"');
     });
   }
+
+  it("endereço inexistente da área, por GET ou POST, mostra Página não encontrada", async () => {
+    const cookie = cookieDaSessao(await entrar(organizadorA));
+    for (const resposta of [
+      await abrir(app.base, "/organizador/qualquer", cookie),
+      await enviar(app.base, "/organizador/qualquer/coisa", {}, cookie),
+    ]) {
+      expect(resposta.status).toBe(404);
+      expect(resposta.headers.get("content-type")).toContain("text/html");
+      expect(await resposta.text()).toContain("Página não encontrada");
+    }
+  });
 });
 
 describe("quem não é organizador", () => {
@@ -40,9 +52,11 @@ describe("quem não é organizador", () => {
       expect(resposta.status).toBe(403);
       const pagina = await resposta.text();
       expect(pagina).toContain("Acesso negado");
+      expect(pagina).toContain("Esta área é só para organizadores.");
       expect(pagina).not.toContain(MARCA_DA_AREA);
       expect(pagina).not.toContain('href="/organizador"');
     }
+    expect((await enviar(app.base, "/organizador/qualquer", {}, cookie)).status).toBe(403);
   });
 
   it("o visitante é levado para Entrar, em qualquer endereço da área", async () => {
@@ -51,6 +65,9 @@ describe("quem não é organizador", () => {
       expect(resposta.status).toBe(303);
       expect(resposta.headers.get("location")).toBe("/entrar");
     }
+    const envio = await enviar(app.base, "/organizador/qualquer", {});
+    expect(envio.status).toBe(303);
+    expect(envio.headers.get("location")).toBe("/entrar");
   });
 
   it("com a sessão expirada, o organizador volta a ser visitante", async () => {
