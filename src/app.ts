@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import type pg from "pg";
 import { rotasContas } from "./contas/rotas.ts";
 import { rotasPaginas } from "./paginas/rotas.ts";
+import { rotasDeParceiros } from "./parceiros/rotas.ts";
 import { registrarSessao } from "./sessao/sessao.ts";
 
 export interface OpcoesApp {
@@ -27,5 +28,6 @@ export async function criarApp({ pool, logger = true, fatorAtraso = 1 }: OpcoesA
   registrarSessao(app, pool);
   await app.register(rotasPaginas, { pool, fatorAtraso });
   await app.register(rotasContas, { pool });
+  await app.register(rotasDeParceiros, { prefix: "/api/partner", pool, fatorAtraso });
   return app;
 }

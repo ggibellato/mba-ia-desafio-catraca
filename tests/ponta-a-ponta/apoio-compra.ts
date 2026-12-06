@@ -4,6 +4,8 @@ import { enviar } from "./apoio-http.ts";
 
 export const CARTAO_APROVA_RAPIDO = "4000000000000001";
 export const CARTAO_APROVA_LENTO = "4000000000000003";
+export const CARTAO_RECUSA_RAPIDO = "4000000000000002";
+export const CARTAO_RECUSA_LENTO = "4000000000000004";
 
 export interface LinhaDeIngresso {
   eventoId: number;

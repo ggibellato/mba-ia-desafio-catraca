@@ -20,6 +20,10 @@ export function paraCampoDataHora(instante: Date): string {
   return `${d.getUTCFullYear()}-${doisDigitos(d.getUTCMonth() + 1)}-${doisDigitos(d.getUTCDate())}T${doisDigitos(d.getUTCHours())}:${doisDigitos(d.getUTCMinutes())}`;
 }
 
+export function paraIsoComFuso(instante: Date): string {
+  return `${paraCampoDataHora(instante)}:${doisDigitos(instante.getUTCSeconds())}${DESLOCAMENTO_DO_FUSO}`;
+}
+
 export function formatarDataHora(instante: Date): string {
   const d = noFuso(instante);
   return `${doisDigitos(d.getUTCDate())}/${doisDigitos(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${doisDigitos(d.getUTCHours())}:${doisDigitos(d.getUTCMinutes())}`;

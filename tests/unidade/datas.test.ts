@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { estaNoFuturo, formatarDataHora, lerDataHora, paraCampoDataHora } from "../../src/eventos/datas.ts";
+import {
+  estaNoFuturo,
+  formatarDataHora,
+  lerDataHora,
+  paraCampoDataHora,
+  paraIsoComFuso,
+} from "../../src/eventos/datas.ts";
 
 const agora = new Date("2026-12-05T12:00:00-03:00");
 
@@ -26,4 +32,13 @@ it("no futuro é estritamente depois do relógio recebido", () => {
   expect(estaNoFuturo(new Date(agora.getTime() + 60_000), agora)).toBe(true);
   expect(estaNoFuturo(agora, agora)).toBe(false);
   expect(estaNoFuturo(new Date(agora.getTime() - 60_000), agora)).toBe(false);
+});
+
+it("devolve a data com o deslocamento do fuso, como o startsAt da API", () => {
+  const instante = lerDataHora("2026-12-05T21:00");
+  expect(instante && paraIsoComFuso(instante)).toBe("2026-12-05T21:00:00-03:00");
+});
+
+it("perto da meia-noite UTC, o dia é o do fuso", () => {
+  expect(paraIsoComFuso(new Date("2026-12-06T01:30:45Z"))).toBe("2026-12-05T22:30:45-03:00");
 });

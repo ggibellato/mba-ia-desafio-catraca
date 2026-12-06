@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { contarIngressos, vagasOcupadas } from "../apoio.ts";
+import { ingressosEVagas } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { comprarPelaVitrine } from "./apoio-compra.ts";
 import { eventoAVenda, textoDe } from "./apoio-eventos.ts";
@@ -17,10 +17,6 @@ beforeAll(async () => {
   cookieParticipante = await entrarComo(app.base, participanteDaSeed);
 });
 afterAll(() => app.fechar());
-
-async function contagem(eventoId: number): Promise<{ ingressos: number; vagasOcupadas: number }> {
-  return { ingressos: await contarIngressos(app.pool, eventoId), vagasOcupadas: await vagasOcupadas(app.pool, eventoId) };
-}
 
 it("a vitrine e a página mostram as vagas disponíveis, e a página diminui a cada compra", async () => {
   const id = await eventoAVenda(app.base, cookieOrganizador, { nome: "Vagas que diminuem", lotacao: "3" });
@@ -48,7 +44,7 @@ it("com a única vaga ocupada por uma compra pendente, todos veem Ingressos esgo
   const tentativa = await comprarPelaVitrine(app.base, cookieParticipante, id);
   expect(tentativa.status).toBe(409);
   expect(await tentativa.text()).toContain("Ingressos esgotados");
-  expect(await contagem(id)).toEqual({ ingressos: 1, vagasOcupadas: 1 });
+  expect(await ingressosEVagas(app.pool, id)).toEqual({ ingressos: 1, vagasOcupadas: 1 });
 });
 
 it("10 compras simultâneas pela página numa lotação de 3 vendem exatamente 3", async () => {
@@ -60,5 +56,5 @@ it("10 compras simultâneas pela página numa lotação de 3 vendem exatamente 3
 
   expect(codigos.filter((c) => c === 303)).toHaveLength(3);
   expect(codigos.filter((c) => c === 409)).toHaveLength(7);
-  expect(await contagem(id)).toEqual({ ingressos: 3, vagasOcupadas: 3 });
+  expect(await ingressosEVagas(app.pool, id)).toEqual({ ingressos: 3, vagasOcupadas: 3 });
 });

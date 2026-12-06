@@ -1,4 +1,5 @@
 import type pg from "pg";
+import type { Ingresso } from "./compra.ts";
 import type { StatusDoIngresso } from "./status.ts";
 
 export interface IngressoDaConta {
@@ -17,4 +18,15 @@ export async function listarDaConta(pool: pg.Pool, contaId: number): Promise<Ing
     [contaId],
   );
   return rows;
+}
+
+export type IngressoParaConsulta = Pick<Ingresso, "id" | "codigo" | "eventoId" | "status" | "checkedIn">;
+
+export async function buscarIngressoPorId(pool: pg.Pool, id: number): Promise<IngressoParaConsulta | null> {
+  const { rows } = await pool.query<IngressoParaConsulta>(
+    `select id::integer as id, codigo, evento_id::integer as "eventoId", status, checked_in as "checkedIn"
+       from ingressos where id = $1`,
+    [id],
+  );
+  return rows[0] ?? null;
 }
