@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { linhaDoEvento } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { criarEvento, entrarComo, publicarEvento, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, subirApp } from "./apoio-http.ts";
+import { criarEvento, publicarEvento, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA] = CONTAS_SEED;
 
@@ -52,8 +53,7 @@ it("um segundo Publicar do mesmo evento é recusado e não muda nada", async () 
   const segunda = await publicarEvento(app.base, cookieA, id);
   expect(segunda.status).toBe(409);
   expect(await segunda.text()).toContain("Esta ação não está disponível para um evento publicado.");
-  const { rows } = await app.pool.query("select status from eventos where id = $1", [id]);
-  expect(rows[0].status).toBe("publicado");
+  expect((await linhaDoEvento(app.pool, id)).status).toBe("publicado");
 });
 
 it("endereço de evento inexistente ou mal formado responde não encontrado", async () => {

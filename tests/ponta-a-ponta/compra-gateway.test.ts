@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { linhaDoEvento, vagasOcupadas } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { comprarPelaVitrine, esperarStatus, meusIngressos, participanteNovo } from "./apoio-compra.ts";
-import { cancelarEvento, entrarComo, eventoAVenda, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, subirApp } from "./apoio-http.ts";
+import { comprarPelaVitrine, esperarStatus, meusIngressos } from "./apoio-compra.ts";
+import { cancelarEvento, eventoAVenda, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA] = CONTAS_SEED;
 const LIMITE_RAPIDO_MS = 2000;
@@ -57,7 +58,7 @@ it("a resposta tardia de um ingresso de evento cancelado não muda o ingresso ne
   const id = await eventoAVenda(app.base, cookieOrganizador, { nome: "Cancelado com pendente", lotacao: "2" });
   const compra = await comprarNovo(id, "4000000000000003");
   await cancelarEvento(app.base, cookieOrganizador, id);
-  expect((await app.pool.query("select status from eventos where id = $1", [id])).rows[0].status).toBe("cancelado");
+  expect((await linhaDoEvento(app.pool, id)).status).toBe("cancelado");
 
   await expect
     .poll(
@@ -75,8 +76,5 @@ it("a resposta tardia de um ingresso de evento cancelado não muda o ingresso ne
 
   const [linha] = await meusIngressos(app.base, compra.cookie);
   expect(linha?.status).toBe("pendente");
-  const { rows } = await app.pool.query<{ vagas: number }>("select vagas_ocupadas as vagas from eventos where id = $1", [
-    id,
-  ]);
-  expect(rows[0]!.vagas).toBe(1);
+  expect(await vagasOcupadas(app.pool, id)).toBe(1);
 });

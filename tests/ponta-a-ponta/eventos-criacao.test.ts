@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { contarEventosComNome, linhaDoEvento } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { camposDoEvento, dataRelativa, entrarComo, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, enviar, subirApp } from "./apoio-http.ts";
+import { camposDoEvento, dataRelativa, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, enviar, subirApp } from "./apoio-http.ts";
 
 const [organizadorA] = CONTAS_SEED;
 
@@ -13,11 +14,6 @@ beforeAll(async () => {
 });
 afterAll(() => app.fechar());
 
-async function contarEventos(nome: string): Promise<number> {
-  const { rows } = await app.pool.query<{ n: number }>("select count(*)::int as n from eventos where nome = $1", [nome]);
-  return rows[0]!.n;
-}
-
 it("o organizador cria um evento, que nasce rascunho e aparece em Meus eventos", async () => {
   const formulario = await textoDe(app.base, "/organizador/eventos/novo", cookieA);
   expect(formulario.status).toBe(200);
@@ -28,8 +24,8 @@ it("o organizador cria um evento, que nasce rascunho e aparece em Meus eventos",
   const destino = resposta.headers.get("location")!;
   expect(destino).toMatch(/^\/organizador\/eventos\/\d+$/);
 
-  const { rows } = await app.pool.query("select status, lotacao, preco from eventos where id = $1", [destino.split("/").pop()]);
-  expect(rows[0]).toEqual({ status: "rascunho", lotacao: 2, preco: 10000 });
+  const linha = await linhaDoEvento(app.pool, Number(destino.split("/").pop()));
+  expect(linha).toMatchObject({ status: "rascunho", lotacao: 2, preco: 10000 });
 
   const lista = await textoDe(app.base, "/organizador", cookieA);
   expect(lista.texto).toContain("Meus eventos");
@@ -54,6 +50,6 @@ describe("dados inválidos voltam com o erro no campo e nada é gravado", () => 
     expect(pagina).toContain(`id="erro-${campo}"`);
     expect(pagina).toContain(mensagem);
     expect(pagina).toContain('value="Bar de teste"');
-    if (nome) expect(await contarEventos(nome)).toBe(0);
+    if (nome) expect(await contarEventosComNome(app.pool, nome)).toBe(0);
   });
 });

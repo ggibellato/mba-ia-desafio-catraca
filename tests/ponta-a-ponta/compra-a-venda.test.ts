@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { comprarPelaVitrine } from "./apoio-compra.ts";
-import { camposDoEvento, cancelarEvento, criarEvento, entrarComo, eventoAVenda, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, enviar, subirApp } from "./apoio-http.ts";
+import { camposDoEvento, cancelarEvento, criarEvento, eventoAVenda, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, enviar, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, , participanteDaSeed] = CONTAS_SEED;
 

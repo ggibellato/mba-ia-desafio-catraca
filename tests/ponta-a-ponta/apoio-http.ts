@@ -53,3 +53,35 @@ export function enviar(base: string, caminho: string, campos: Record<string, str
     body: new URLSearchParams(campos),
   });
 }
+
+type Credenciais = { email: string; senha: string };
+
+export function entrar(base: string, conta: Credenciais): Promise<Response> {
+  return enviar(base, "/entrar", { email: conta.email, senha: conta.senha });
+}
+
+export async function entrarComo(base: string, conta: Credenciais): Promise<string> {
+  const cookie = cookieDaSessao(await entrar(base, conta));
+  if (!cookie) throw new Error(`login de ${conta.email} falhou`);
+  return cookie;
+}
+
+export async function participanteNovo(base: string): Promise<string> {
+  const resposta = await enviar(base, "/criar-conta", { nome: "Participante Novo", email: emailNovo(), senha: "senha-forte-1" });
+  const cookie = cookieDaSessao(resposta);
+  if (!cookie) throw new Error(`criar conta respondeu ${resposta.status} sem sessão`);
+  return cookie;
+}
+
+function tokenDaSessao(cookie: string): string {
+  return cookie.replace("sessao=", "");
+}
+
+export async function expirarSessao(pool: pg.Pool, cookie: string): Promise<void> {
+  await pool.query("update sessoes set expira_em = now() - interval '1 minute' where token = $1", [tokenDaSessao(cookie)]);
+}
+
+export async function sessaoExiste(pool: pg.Pool, cookie: string): Promise<boolean> {
+  const { rowCount } = await pool.query("select 1 from sessoes where token = $1", [tokenDaSessao(cookie)]);
+  return rowCount === 1;
+}

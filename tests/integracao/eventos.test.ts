@@ -1,7 +1,6 @@
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { VIOLACAO_DE_CHECK } from "../../src/banco/erros-pg.ts";
-import { buscarPorEmail } from "../../src/contas/repositorio.ts";
 import {
   buscarDoOrganizador,
   buscarPorId,
@@ -14,19 +13,17 @@ import {
   publicar,
 } from "../../src/eventos/repositorio.ts";
 import { comprar } from "../../src/ingressos/compra.ts";
-import { CONTAS_SEED, rodarSeed } from "../../src/seed.ts";
-import { poolMigrado } from "../apoio.ts";
-import { contasDaSeed, eventoPublicado, pedidoDaVitrine, vagasOcupadas } from "./apoio-ingressos.ts";
+import { vagasOcupadas } from "../apoio.ts";
+import { bancoComSeed, type Contas, contasDaSeed, eventoPublicado, pedidoDaVitrine } from "./apoio-ingressos.ts";
 
 let pool: pg.Pool;
 let organizadorA: number;
 let organizadorB: number;
 
 beforeAll(async () => {
-  pool = await poolMigrado();
-  await rodarSeed(pool);
-  organizadorA = (await buscarPorEmail(pool, CONTAS_SEED[0]!.email))!.id;
-  organizadorB = (await buscarPorEmail(pool, CONTAS_SEED[1]!.email))!.id;
+  let contas: Contas;
+  ({ pool, contas } = await bancoComSeed());
+  ({ organizador: organizadorA, organizadorB } = contas);
 });
 afterAll(() => pool.end());
 

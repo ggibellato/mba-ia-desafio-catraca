@@ -3,25 +3,21 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { VIOLACAO_DE_CHECK, VIOLACAO_DE_UNICIDADE } from "../../src/banco/erros-pg.ts";
 import { cancelar } from "../../src/eventos/repositorio.ts";
 import { comprar, type OpcoesDaCompra, type PedidoDeCompra } from "../../src/ingressos/compra.ts";
-import { rodarSeed } from "../../src/seed.ts";
-import { poolMigrado } from "../apoio.ts";
+import { vagasOcupadas } from "../apoio.ts";
 import {
+  bancoComSeed,
   type Contas,
-  contasDaSeed,
   eventoCriado,
   eventoPublicado,
   ingressosDoEvento,
   pedidoDaVitrine,
-  vagasOcupadas,
 } from "./apoio-ingressos.ts";
 
 let pool: pg.Pool;
 let contas: Contas;
 
 beforeAll(async () => {
-  pool = await poolMigrado();
-  await rodarSeed(pool);
-  contas = await contasDaSeed(pool);
+  ({ pool, contas } = await bancoComSeed());
 });
 afterAll(() => pool.end());
 

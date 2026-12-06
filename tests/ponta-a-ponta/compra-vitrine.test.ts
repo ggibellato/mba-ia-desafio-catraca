@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { contarIngressos } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { CARTAO_APROVA_RAPIDO, comprarPelaVitrine, contarIngressos, esperarStatus, meusIngressos, participanteNovo } from "./apoio-compra.ts";
-import { entrarComo, eventoAVenda, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, subirApp } from "./apoio-http.ts";
+import { CARTAO_APROVA_RAPIDO, comprarPelaVitrine, esperarStatus, meusIngressos } from "./apoio-compra.ts";
+import { eventoAVenda, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, expirarSessao, participanteNovo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, , participanteDaSeed] = CONTAS_SEED;
 
@@ -60,9 +61,7 @@ describe("com o gateway acelerado", () => {
   it("com a sessão expirada, a compra manda entrar sem criar ingresso", async () => {
     const id = await eventoAVenda(app.base, cookieOrganizador, { nome: "Compra expirada", lotacao: "5" });
     const cookie = await participanteNovo(app.base);
-    await app.pool.query("update sessoes set expira_em = now() - interval '1 minute' where token = $1", [
-      cookie.replace("sessao=", ""),
-    ]);
+    await expirarSessao(app.pool, cookie);
 
     const compra = await comprarPelaVitrine(app.base, cookie, id);
     expect(compra.status).toBe(303);

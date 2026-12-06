@@ -2,21 +2,31 @@ import type pg from "pg";
 import { buscarPorEmail } from "../../src/contas/repositorio.ts";
 import { criar, publicar } from "../../src/eventos/repositorio.ts";
 import { comprar, type PedidoDeCompra } from "../../src/ingressos/compra.ts";
-import { CONTAS_SEED } from "../../src/seed.ts";
+import { CONTAS_SEED, rodarSeed } from "../../src/seed.ts";
+import { poolMigrado } from "../apoio.ts";
 
 export interface Contas {
   organizador: number;
+  organizadorB: number;
   participante: number;
   emailDoParticipante: string;
 }
 
 export async function contasDaSeed(pool: pg.Pool): Promise<Contas> {
-  const [organizador, , participante] = CONTAS_SEED;
+  const [organizador, organizadorB, participante] = CONTAS_SEED;
   return {
     organizador: (await buscarPorEmail(pool, organizador.email))!.id,
+    organizadorB: (await buscarPorEmail(pool, organizadorB.email))!.id,
     participante: (await buscarPorEmail(pool, participante.email))!.id,
     emailDoParticipante: participante.email,
   };
+}
+
+// Preparação comum dos testes de integração: banco migrado, seed e ids das contas.
+export async function bancoComSeed(): Promise<{ pool: pg.Pool; contas: Contas }> {
+  const pool = await poolMigrado();
+  await rodarSeed(pool);
+  return { pool, contas: await contasDaSeed(pool) };
 }
 
 export async function eventoCriado(pool: pg.Pool, organizador: number, lotacao: number, preco = 10000): Promise<number> {
@@ -42,13 +52,6 @@ export function pedidoDaVitrine(contas: Contas, eventoId: number, cartao = "4000
 
 export function compraVencida(pool: pg.Pool, pedido: PedidoDeCompra, haMs = 60_000) {
   return comprar(pool, pedido, { agora: new Date(Date.now() - haMs), sortear: () => 0, fatorAtraso: 1 });
-}
-
-export async function vagasOcupadas(pool: pg.Pool, eventoId: number): Promise<number> {
-  const { rows } = await pool.query<{ vagas: number }>("select vagas_ocupadas as vagas from eventos where id = $1", [
-    eventoId,
-  ]);
-  return rows[0]!.vagas;
 }
 
 export async function ingressosDoEvento(pool: pg.Pool, eventoId: number): Promise<{ id: number; status: string }[]> {

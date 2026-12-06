@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { linhaDoEvento } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { camposDoEvento, criarEvento, dataRelativa, entrarComo, publicarEvento, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, enviar, subirApp } from "./apoio-http.ts";
+import { camposDoEvento, criarEvento, dataRelativa, publicarEvento, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, enviar, subirApp } from "./apoio-http.ts";
 
 const [organizadorA] = CONTAS_SEED;
 
@@ -58,8 +59,7 @@ it("evento publicado aceita aumento de lotação e mudança de preço", async ()
 
   expect((await textoDe(app.base, `/organizador/eventos/${id}`, cookieA)).texto).toContain("R$ 150,00");
   expect((await textoDe(app.base, "/")).texto).toContain("R$ 150,00");
-  const { rows } = await app.pool.query("select lotacao, preco, status from eventos where id = $1", [id]);
-  expect(rows[0]).toEqual({ lotacao: 3, preco: 15000, status: "publicado" });
+  expect(await linhaDoEvento(app.pool, id)).toMatchObject({ lotacao: 3, preco: 15000, status: "publicado" });
 });
 
 it("editar com a data de ontem é recusado e nada muda", async () => {

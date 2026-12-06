@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { linhaDoEvento } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { comprarPelaVitrine } from "./apoio-compra.ts";
-import { camposDoEvento, entrarComo, eventoAVenda, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, enviar, subirApp } from "./apoio-http.ts";
+import { camposDoEvento, eventoAVenda, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, enviar, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, , participanteDaSeed] = CONTAS_SEED;
 
@@ -26,11 +27,6 @@ function editarLotacao(id: number, lotacao: string) {
   );
 }
 
-async function lotacaoNoBanco(id: number): Promise<number> {
-  const { rows } = await app.pool.query<{ lotacao: number }>("select lotacao from eventos where id = $1", [id]);
-  return rows[0]!.lotacao;
-}
-
 it("a lotação não desce abaixo das vagas ocupadas, mas pode chegar a elas ou subir", async () => {
   const id = await eventoAVenda(app.base, cookieOrganizador, { nome: "Lotação com compras", lotacao: "3" });
   for (let compra = 0; compra < 2; compra++) {
@@ -43,7 +39,7 @@ it("a lotação não desce abaixo das vagas ocupadas, mas pode chegar a elas ou 
   expect(formulario).toContain('<span id="erro-lotacao" class="erro">A lotação não pode ser menor que as vagas ocupadas (2)</span>');
   expect(formulario).toContain('value="Lotação editada"');
   expect(formulario).toMatch(/id="lotacao"[^>]*value="1"/);
-  expect(await lotacaoNoBanco(id)).toBe(3);
+  expect((await linhaDoEvento(app.pool, id)).lotacao).toBe(3);
 
   expect((await editarLotacao(id, "2")).status).toBe(303);
   expect((await textoDe(app.base, `/eventos/${id}`)).texto).toContain("Ingressos esgotados");

@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { contarIngressos, vagasOcupadas } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { comprarPelaVitrine, participanteNovo } from "./apoio-compra.ts";
-import { entrarComo, eventoAVenda, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, subirApp } from "./apoio-http.ts";
+import { comprarPelaVitrine } from "./apoio-compra.ts";
+import { eventoAVenda, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, , participanteDaSeed] = CONTAS_SEED;
 
@@ -18,13 +19,7 @@ beforeAll(async () => {
 afterAll(() => app.fechar());
 
 async function contagem(eventoId: number): Promise<{ ingressos: number; vagasOcupadas: number }> {
-  const { rows } = await app.pool.query<{ ingressos: number; vagasOcupadas: number }>(
-    `select (select count(*)::integer from ingressos where evento_id = e.id) as ingressos,
-            vagas_ocupadas as "vagasOcupadas"
-       from eventos e where id = $1`,
-    [eventoId],
-  );
-  return rows[0]!;
+  return { ingressos: await contarIngressos(app.pool, eventoId), vagasOcupadas: await vagasOcupadas(app.pool, eventoId) };
 }
 
 it("a vitrine e a página mostram as vagas disponíveis, e a página diminui a cada compra", async () => {

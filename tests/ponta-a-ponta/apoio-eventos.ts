@@ -1,5 +1,5 @@
 import { paraCampoDataHora } from "../../src/eventos/datas.ts";
-import { abrir, cookieDaSessao, enviar } from "./apoio-http.ts";
+import { abrir, enviar } from "./apoio-http.ts";
 
 const UM_DIA_MS = 86_400_000;
 
@@ -9,12 +9,6 @@ export function dataRelativa(dias: number): string {
 
 export function camposDoEvento(mudancas: Record<string, string> = {}): Record<string, string> {
   return { nome: "Show de teste", inicio: dataRelativa(1), local: "Bar de teste", lotacao: "2", preco: "100,00", ...mudancas };
-}
-
-export async function entrarComo(base: string, conta: { email: string; senha: string }): Promise<string> {
-  const cookie = cookieDaSessao(await enviar(base, "/entrar", { email: conta.email, senha: conta.senha }));
-  if (!cookie) throw new Error(`login de ${conta.email} falhou`);
-  return cookie;
 }
 
 export async function criarEvento(base: string, cookie: string, mudancas: Record<string, string> = {}): Promise<number> {
