@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { contarIngressos } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { comprarPelaVitrine, contarIngressos } from "./apoio-compra.ts";
-import { cancelarEvento, criarEvento, entrarComo, eventoAVenda, publicarEvento, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, subirApp } from "./apoio-http.ts";
+import { comprarPelaVitrine } from "./apoio-compra.ts";
+import { cancelarEvento, criarEvento, eventoAVenda, publicarEvento, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, , participanteDaSeed] = CONTAS_SEED;
 const MENSAGEM = "O número do cartão precisa ter 16 dígitos";

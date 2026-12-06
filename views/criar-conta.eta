@@ -1,22 +1,17 @@
 <h1>Criar conta</h1>
 <form method="post" action="/criar-conta" novalidate>
+<% const campos = [
+  { nome: "nome", rotulo: "Nome", tipo: "text" },
+  { nome: "email", rotulo: "E-mail", tipo: "email" },
+  { nome: "senha", rotulo: "Senha", tipo: "password", semValor: true },
+] %>
+<% for (const campo of campos) { %>
   <p>
-    <label for="nome">Nome</label>
-    <input id="nome" name="nome" type="text" value="<%= it.valores.nome ?? "" %>"<% if (it.erros.nome) { %> aria-describedby="erro-nome" aria-invalid="true"<% } %>>
-<% if (it.erros.nome) { %>    <span id="erro-nome" class="erro"><%= it.erros.nome %></span>
+    <label for="<%= campo.nome %>"><%= campo.rotulo %></label>
+    <input id="<%= campo.nome %>" name="<%= campo.nome %>" type="<%= campo.tipo %>"<% if (!campo.semValor) { %> value="<%= it.valores[campo.nome] ?? "" %>"<% } %><% if (it.erros[campo.nome]) { %> aria-describedby="erro-<%= campo.nome %>" aria-invalid="true"<% } %>>
+<% if (it.erros[campo.nome]) { %>    <span id="erro-<%= campo.nome %>" class="erro"><%= it.erros[campo.nome] %></span>
 <% } %>
   </p>
-  <p>
-    <label for="email">E-mail</label>
-    <input id="email" name="email" type="email" value="<%= it.valores.email ?? "" %>"<% if (it.erros.email) { %> aria-describedby="erro-email" aria-invalid="true"<% } %>>
-<% if (it.erros.email) { %>    <span id="erro-email" class="erro"><%= it.erros.email %></span>
 <% } %>
-  </p>
-  <p>
-    <label for="senha">Senha</label>
-    <input id="senha" name="senha" type="password"<% if (it.erros.senha) { %> aria-describedby="erro-senha" aria-invalid="true"<% } %>>
-<% if (it.erros.senha) { %>    <span id="erro-senha" class="erro"><%= it.erros.senha %></span>
-<% } %>
-  </p>
   <button type="submit">Criar conta</button>
 </form>

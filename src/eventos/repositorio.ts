@@ -1,6 +1,7 @@
 import type pg from "pg";
+import { STATUS_QUE_PERMITEM, type StatusDoEvento } from "./acoes.ts";
 
-export type StatusDoEvento = "rascunho" | "publicado" | "cancelado";
+export type { StatusDoEvento };
 
 export interface DadosEvento {
   nome: string;
@@ -69,28 +70,31 @@ async function alterou(pool: pg.Pool, sql: string, parametros: unknown[]): Promi
   return rowCount === 1;
 }
 
+// $3 é sempre a lista de status em que a ação é permitida (acoes.ts); o filtro no
+// próprio UPDATE fecha a corrida entre ler o evento e alterá-lo.
+const DO_ORGANIZADOR_E_PERMITIDO = "id = $1 and organizador_id = $2 and status = any($3::text[])";
+
 export function publicar(pool: pg.Pool, id: number, organizadorId: number): Promise<boolean> {
-  return alterou(
-    pool,
-    "update eventos set status = 'publicado' where id = $1 and organizador_id = $2 and status = 'rascunho'",
-    [id, organizadorId],
-  );
+  return alterou(pool, `update eventos set status = 'publicado' where ${DO_ORGANIZADOR_E_PERMITIDO}`, [
+    id,
+    organizadorId,
+    STATUS_QUE_PERMITEM.publicar,
+  ]);
 }
 
 export function editar(pool: pg.Pool, id: number, organizadorId: number, dados: DadosEvento): Promise<boolean> {
   return alterou(
     pool,
-    `update eventos set nome = $3, inicio = $4, local = $5, lotacao = $6, preco = $7
-      where id = $1 and organizador_id = $2 and status <> 'cancelado' and vagas_ocupadas <= $6`,
-    [id, organizadorId, dados.nome, dados.inicio, dados.local, dados.lotacao, dados.preco],
+    `update eventos set nome = $4, inicio = $5, local = $6, lotacao = $7, preco = $8
+      where ${DO_ORGANIZADOR_E_PERMITIDO} and vagas_ocupadas <= $7`,
+    [id, organizadorId, STATUS_QUE_PERMITEM.editar, dados.nome, dados.inicio, dados.local, dados.lotacao, dados.preco],
   );
 }
 
 export function cancelar(pool: pg.Pool, id: number, organizadorId: number): Promise<boolean> {
   return alterou(
     pool,
-    `update eventos set status = 'cancelado', cancelado_em = now()
-      where id = $1 and organizador_id = $2 and status = 'publicado'`,
-    [id, organizadorId],
+    `update eventos set status = 'cancelado', cancelado_em = now() where ${DO_ORGANIZADOR_E_PERMITIDO}`,
+    [id, organizadorId, STATUS_QUE_PERMITEM.cancelar],
   );
 }

@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { linhaDoEvento } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { camposDoEvento, cancelarEvento, criarEvento, entrarComo, publicarEvento, textoDe } from "./apoio-eventos.ts";
-import { type AppNoAr, enviar, subirApp } from "./apoio-http.ts";
+import { camposDoEvento, cancelarEvento, criarEvento, publicarEvento, textoDe } from "./apoio-eventos.ts";
+import { type AppNoAr, entrarComo, enviar, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, organizadorB] = CONTAS_SEED;
 const NOME = "Cancelamento AC9";
@@ -11,11 +12,6 @@ const IRREVERSIVEL =
 let app: AppNoAr;
 let cookieA: string;
 let id: number;
-
-async function linhaDoEvento(evento = id) {
-  const { rows } = await app.pool.query("select * from eventos where id = $1", [evento]);
-  return rows[0];
-}
 
 beforeAll(async () => {
   app = await subirApp();
@@ -32,13 +28,13 @@ describe("cancelar um evento publicado", () => {
     expect(confirmacao.texto).toContain(IRREVERSIVEL);
     expect(confirmacao.texto).toContain("Confirmar cancelamento");
     expect(confirmacao.texto).toContain(`action="/organizador/eventos/${id}/cancelar"`);
-    expect((await linhaDoEvento()).status).toBe("publicado");
+    expect((await linhaDoEvento(app.pool, id)).status).toBe("publicado");
   });
 
   it("o organizador B não cancela o evento do A", async () => {
     const cookieB = await entrarComo(app.base, organizadorB!);
     expect((await cancelarEvento(app.base, cookieB, id)).status).toBe(404);
-    expect((await linhaDoEvento()).status).toBe("publicado");
+    expect((await linhaDoEvento(app.pool, id)).status).toBe("publicado");
   });
 
   it("confirmado, o evento fica cancelado, sai da vitrine e perde as ações", async () => {
@@ -46,7 +42,7 @@ describe("cancelar um evento publicado", () => {
     expect(resposta.status).toBe(303);
     expect(resposta.headers.get("location")).toBe(`/organizador/eventos/${id}`);
 
-    const linha = await linhaDoEvento();
+    const linha = await linhaDoEvento(app.pool, id);
     expect(linha.status).toBe("cancelado");
     expect(linha.cancelado_em).toBeInstanceOf(Date);
 
@@ -65,7 +61,7 @@ describe("cancelar um evento publicado", () => {
   });
 
   it("publicar, editar e cancelar de novo são recusados e nada muda", async () => {
-    const antes = await linhaDoEvento();
+    const antes = await linhaDoEvento(app.pool, id);
     for (const [sufixo, campos] of [
       ["/publicar", {}],
       ["/editar", camposDoEvento({ nome: "Depois de cancelado" })],
@@ -78,7 +74,7 @@ describe("cancelar um evento publicado", () => {
     for (const sufixo of ["/editar", "/cancelar"]) {
       expect((await textoDe(app.base, `/organizador/eventos/${id}${sufixo}`, cookieA)).status).toBe(409);
     }
-    expect(await linhaDoEvento()).toEqual(antes);
+    expect(await linhaDoEvento(app.pool, id)).toEqual(antes);
   });
 });
 
@@ -89,5 +85,5 @@ it("rascunho não oferece cancelar, e uma tentativa direta é recusada", async (
     `/organizador/eventos/${rascunho}/cancelar`,
   );
   expect((await cancelarEvento(app.base, cookieA, rascunho)).status).toBe(409);
-  expect((await linhaDoEvento(rascunho)).status).toBe("rascunho");
+  expect((await linhaDoEvento(app.pool, rascunho)).status).toBe("rascunho");
 });

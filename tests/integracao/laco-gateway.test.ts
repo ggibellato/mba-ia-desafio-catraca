@@ -3,16 +3,14 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { cancelar } from "../../src/eventos/repositorio.ts";
 import type { Ingresso } from "../../src/ingressos/compra.ts";
 import { aplicarRespostasVencidas, iniciarLacoDoGateway } from "../../src/ingressos/laco-gateway.ts";
-import { rodarSeed } from "../../src/seed.ts";
-import { poolMigrado } from "../apoio.ts";
+import { vagasOcupadas } from "../apoio.ts";
 import {
+  bancoComSeed,
   type Contas,
   compraVencida,
-  contasDaSeed,
   eventoPublicado,
   pedidoDaVitrine,
   statusDoIngresso,
-  vagasOcupadas,
 } from "./apoio-ingressos.ts";
 
 const APROVA = "4000000000000001";
@@ -22,9 +20,7 @@ let pool: pg.Pool;
 let contas: Contas;
 
 beforeAll(async () => {
-  pool = await poolMigrado();
-  await rodarSeed(pool);
-  contas = await contasDaSeed(pool);
+  ({ pool, contas } = await bancoComSeed());
 });
 afterAll(() => pool.end());
 

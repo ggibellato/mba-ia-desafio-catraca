@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { contarEventosComNome, linhaDoEvento } from "../apoio.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { camposDoEvento, criarEvento, entrarComo, publicarEvento, textoDe } from "./apoio-eventos.ts";
-import { abrir, type AppNoAr, enviar, subirApp } from "./apoio-http.ts";
+import { camposDoEvento, criarEvento, publicarEvento, textoDe } from "./apoio-eventos.ts";
+import { abrir, type AppNoAr, entrarComo, enviar, expirarSessao, subirApp } from "./apoio-http.ts";
 
 const [organizadorA, organizadorB, participante] = CONTAS_SEED;
 const NOME = "Evento só do A";
@@ -12,18 +13,13 @@ let cookieB: string;
 let id: number;
 let linhaAntes: unknown;
 
-async function linhaDoEvento(): Promise<unknown> {
-  const { rows } = await app.pool.query("select * from eventos where id = $1", [id]);
-  return rows[0];
-}
-
 beforeAll(async () => {
   app = await subirApp();
   cookieA = await entrarComo(app.base, organizadorA!);
   cookieB = await entrarComo(app.base, organizadorB!);
   id = await criarEvento(app.base, cookieA, { nome: NOME });
   await publicarEvento(app.base, cookieA, id);
-  linhaAntes = await linhaDoEvento();
+  linhaAntes = await linhaDoEvento(app.pool, id);
 });
 afterAll(() => app.fechar());
 
@@ -49,7 +45,7 @@ describe("o organizador B não vê nem opera o evento do A", () => {
     const resposta = await enviar(app.base, `/organizador/eventos/${id}${sufixo}`, campos, cookieB);
     expect(resposta.status).toBe(404);
     expect(await resposta.text()).not.toContain(NOME);
-    expect(await linhaDoEvento()).toEqual(linhaAntes);
+    expect(await linhaDoEvento(app.pool, id)).toEqual(linhaAntes);
   });
 
   it("um id que não existe responde igual a um evento de outro organizador", async () => {
@@ -79,17 +75,15 @@ describe("participante e visitante não alcançam a área de eventos", () => {
     const envio = await enviar(app.base, "/organizador/eventos", camposDoEvento({ nome: "Criado por visitante" }));
     expect(envio.status).toBe(303);
     expect(envio.headers.get("location")).toBe("/entrar");
-    const { rows } = await app.pool.query("select count(*)::int as n from eventos where nome = 'Criado por visitante'");
-    expect(rows[0].n).toBe(0);
+    expect(await contarEventosComNome(app.pool, "Criado por visitante")).toBe(0);
   });
 
   it("com a sessão expirada, o envio do formulário também volta para Entrar sem gravar", async () => {
     const cookie = await entrarComo(app.base, organizadorA!);
-    await app.pool.query("update sessoes set expira_em = now() - interval '1 minute' where token = $1", [cookie.split("=")[1]]);
+    await expirarSessao(app.pool, cookie);
     const envio = await enviar(app.base, "/organizador/eventos", camposDoEvento({ nome: "Sessão vencida" }), cookie);
     expect(envio.status).toBe(303);
     expect(envio.headers.get("location")).toBe("/entrar");
-    const { rows } = await app.pool.query("select count(*)::int as n from eventos where nome = 'Sessão vencida'");
-    expect(rows[0].n).toBe(0);
+    expect(await contarEventosComNome(app.pool, "Sessão vencida")).toBe(0);
   });
 });

@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
-import type { Conta } from "../contas/repositorio.ts";
+import { COLUNAS_DA_CONTA, type Conta } from "../contas/repositorio.ts";
+import { acessoNegado } from "../paginas/respostas.ts";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -18,18 +19,19 @@ export function registrarSessao(app: FastifyInstance, pool: pg.Pool): void {
     const token = request.cookies[COOKIE_SESSAO];
     if (!token) return;
     const { rows } = await pool.query<Conta & { expirada: boolean }>(
-      `select c.id::integer as id, c.nome, c.email, c.papel, s.expira_em <= now() as expirada
-         from sessoes s join contas c on c.id = s.conta_id
+      `select ${COLUNAS_DA_CONTA}, s.expira_em <= now() as expirada
+         from sessoes s join contas on contas.id = s.conta_id
         where s.token = $1`,
       [token],
     );
     const sessao = rows[0];
     if (!sessao) return;
-    if (sessao.expirada) {
+    const { expirada, ...conta } = sessao;
+    if (expirada) {
       await pool.query("delete from sessoes where token = $1", [token]);
       return;
     }
-    request.conta = { id: sessao.id, nome: sessao.nome, email: sessao.email, papel: sessao.papel };
+    request.conta = conta;
   });
 }
 
@@ -55,10 +57,7 @@ async function exigirPapel(
   reply: FastifyReply,
 ): Promise<FastifyReply | undefined> {
   if (!request.conta) return reply.redirect("/entrar", 303);
-  if (request.conta.papel !== papel) {
-    const pagina = await reply.viewAsync("acesso-negado.eta", { titulo: "Acesso negado", conta: request.conta });
-    return reply.code(403).type("text/html; charset=utf-8").send(pagina);
-  }
+  if (request.conta.papel !== papel) return acessoNegado(reply, request.conta, papel);
   return undefined;
 }
 

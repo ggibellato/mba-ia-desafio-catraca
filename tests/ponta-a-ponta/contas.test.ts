@@ -1,16 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { abrir, type AppNoAr, cookieDaSessao, emailNovo, enviar, subirApp } from "./apoio-http.ts";
+import { contarContasComEmail } from "../apoio.ts";
+import { abrir, type AppNoAr, cookieDaSessao, emailNovo, entrar, enviar, subirApp } from "./apoio-http.ts";
 
 let app: AppNoAr;
 beforeAll(async () => {
   app = await subirApp();
 });
 afterAll(() => app.fechar());
-
-async function contasCom(email: string): Promise<number> {
-  const { rows } = await app.pool.query("select count(*)::int as total from contas where lower(email) = lower($1)", [email]);
-  return rows[0].total;
-}
 
 describe("cadastro, saída e entrada de um participante", () => {
   const email = emailNovo();
@@ -51,7 +47,7 @@ describe("cadastro, saída e entrada de um participante", () => {
   });
 
   it("entrar de novo com o mesmo e-mail e senha mostra o nome", async () => {
-    const resposta = await enviar(app.base, "/entrar", { email, senha });
+    const resposta = await entrar(app.base, { email, senha });
     expect(resposta.status).toBe(303);
     expect(resposta.headers.get("location")).toBe("/");
 
@@ -67,7 +63,7 @@ describe("cadastro, saída e entrada de um participante", () => {
     expect(pagina).toContain('value="Outra Pessoa"');
     expect(pagina).toContain(`value="${email.toUpperCase()}"`);
     expect(cookieDaSessao(resposta)).toBeUndefined();
-    expect(await contasCom(email)).toBe(1);
+    expect(await contarContasComEmail(app.pool, email)).toBe(1);
   });
 });
 
@@ -79,7 +75,7 @@ describe("validação do cadastro", () => {
     expect(pagina).toContain("Campo obrigatório");
     expect(pagina).toContain("E-mail inválido");
     expect(pagina).toContain('value="nao-e-email"');
-    expect(await contasCom("nao-e-email")).toBe(0);
+    expect(await contarContasComEmail(app.pool, "nao-e-email")).toBe(0);
   });
 
   it("senha vazia é campo obrigatório", async () => {
@@ -87,14 +83,14 @@ describe("validação do cadastro", () => {
     const resposta = await enviar(app.base, "/criar-conta", { nome: "Sem Senha", email, senha: "" });
     expect(resposta.status).toBe(422);
     expect(await resposta.text()).toContain("Campo obrigatório");
-    expect(await contasCom(email)).toBe(0);
+    expect(await contarContasComEmail(app.pool, email)).toBe(0);
   });
 });
 
 describe("entrada com credenciais erradas", () => {
   it("senha errada e e-mail inexistente dão a mesma mensagem, sem dizer qual errou", async () => {
-    const senhaErrada = await enviar(app.base, "/entrar", { email: "participante@catraca.local", senha: "errada" });
-    const emailInexistente = await enviar(app.base, "/entrar", { email: emailNovo(), senha: "qualquer" });
+    const senhaErrada = await entrar(app.base, { email: "participante@catraca.local", senha: "errada" });
+    const emailInexistente = await entrar(app.base, { email: emailNovo(), senha: "qualquer" });
     for (const resposta of [senhaErrada, emailInexistente]) {
       expect(resposta.status).toBe(401);
       expect(await resposta.text()).toContain("E-mail ou senha incorretos");
