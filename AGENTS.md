@@ -47,8 +47,9 @@ As regras completas e a stack estão na constitution: [`.specify/memory/constitu
 | Como rodar, endereços e credenciais | [`README.md`](README.md) |
 | Containers do produto, da instância de PostgreSQL e dos gates | [`compose.yaml`](compose.yaml), [`compose.banco.yaml`](compose.banco.yaml), [`compose.gates.yaml`](compose.gates.yaml), [`Dockerfile`](Dockerfile) |
 | Migrações do banco (aplicadas na subida, em ordem) | [`db/migracoes/`](db/migracoes/) (`001_contas.sql`, `002_eventos.sql`, `003_ingressos.sql`) |
-| Código da aplicação e testes | `src/` (um módulo por domínio: `contas/`, `sessao/`, `eventos/`, `ingressos/`, `paginas/`), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
+| Código da aplicação e testes | `src/` (um módulo por domínio: `contas/`, `sessao/`, `eventos/`, `ingressos/`, `parceiros/`, `paginas/`), `views/` (Eta), `tests/` (`unidade/`, `integracao/`, `ponta-a-ponta/`) |
 | Laço do gateway simulado (aplica as respostas vencidas dos ingressos pendentes a cada 250 ms, dentro do processo da aplicação) | [`src/ingressos/laco-gateway.ts`](src/ingressos/laco-gateway.ts), iniciado por [`src/servidor.ts`](src/servidor.ts) |
+| API de parceiros (contrato fixo do brief, prefixo `/api/partner`, chave no `onRequest`, corpo lido pela própria API) | [`src/parceiros/rotas.ts`](src/parceiros/rotas.ts); contrato de interface em [`specs/004-api-parceiros/contracts/api-parceiros.md`](specs/004-api-parceiros/contracts/api-parceiros.md) |
 | CI (lint, build e gates em todo PR e push na `main`) e configuração do lint | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`biome.json`](biome.json) |
 | Scripts do produto (subida, derrubada, gates e worktrees) | [`ferramentas/`](ferramentas/) — nunca em `scripts/`, que não é versionada |
 | Ensaio do protocolo de avaliação | [`docs/avaliacao/ensaio/`](docs/avaliacao/ensaio/) |

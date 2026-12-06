@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { encerrarSessao, iniciarSessao } from "../sessao/sessao.ts";
+import { emailValido } from "./email.ts";
 import { buscarPorEmail, criarConta, EmailEmUso } from "./repositorio.ts";
 import { conferirSenha } from "./senha.ts";
 
@@ -10,13 +11,12 @@ type Erros = Partial<Record<"nome" | "email" | "senha", string>>;
 const CAMPO_OBRIGATORIO = "Campo obrigatório";
 const EMAIL_INVALIDO = "E-mail inválido";
 const CREDENCIAIS_INCORRETAS = "E-mail ou senha incorretos";
-const FORMATO_DE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validarCadastro(nome: string, email: string, senha: string): Erros {
   const erros: Erros = {};
   if (!nome) erros.nome = CAMPO_OBRIGATORIO;
   if (!email) erros.email = CAMPO_OBRIGATORIO;
-  else if (!FORMATO_DE_EMAIL.test(email)) erros.email = EMAIL_INVALIDO;
+  else if (!emailValido(email)) erros.email = EMAIL_INVALIDO;
   if (!senha) erros.senha = CAMPO_OBRIGATORIO;
   return erros;
 }

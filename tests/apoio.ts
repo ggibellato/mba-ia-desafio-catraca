@@ -45,3 +45,7 @@ export async function contarContasComEmail(pool: pg.Pool, email: string): Promis
   ]);
   return rows[0]!.n;
 }
+
+export async function ingressosEVagas(pool: pg.Pool, eventoId: number): Promise<{ ingressos: number; vagasOcupadas: number }> {
+  return { ingressos: await contarIngressos(pool, eventoId), vagasOcupadas: await vagasOcupadas(pool, eventoId) };
+}
