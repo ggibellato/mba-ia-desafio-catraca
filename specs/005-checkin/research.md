@@ -5,7 +5,7 @@ Cada decisão com o que foi escolhido, o porquê e as alternativas consideradas.
 ## 1. O núcleo do check-in num módulo próprio, `src/checkin/`
 
 - **Decisão**: `src/checkin/checkin.ts` com `fazerCheckin(pool, eventoId, codigoDigitado)` → `ResultadoDoCheckin` (`"invalido" | "evento_cancelado" | "nao_confirmado" | "ja_utilizado" | "liberado"`), sem HTTP; `src/checkin/mensagens.ts` com o texto exato de cada resultado (R10). A rota e a página só traduzem.
-- **Porquê**: decisão da wave paralela (pasta própria; tabela de colisões da Etapa 10). Um núcleo sem HTTP é testável contra o banco real, como `comprar()` na F03, e a F07 pode reaproveitar as mensagens se precisar.
+- **Porquê**: decisão da wave paralela (pasta própria; spec, "Fronteira com a F06"). Um núcleo sem HTTP é testável contra o banco real, como `comprar()` na F03, e a F07 pode reaproveitar as mensagens se precisar.
 - **Alternativas**: acrescentar ao módulo `src/ingressos/` da F03 (mais chance de conflito com a F06, que também mexe em ingresso); lógica dentro da rota (não testável sem HTTP).
 
 ## 2. A ordem de R10 numa transação, com o evento travado primeiro
