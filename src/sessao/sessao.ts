@@ -49,11 +49,28 @@ export async function encerrarSessao(pool: pg.Pool, request: FastifyRequest, rep
   reply.clearCookie(COOKIE_SESSAO, { path: "/" });
 }
 
-export async function exigirOrganizador(request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> {
+async function exigirPapel(
+  papel: Conta["papel"],
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<FastifyReply | undefined> {
   if (!request.conta) return reply.redirect("/entrar", 303);
-  if (request.conta.papel !== "organizador") {
+  if (request.conta.papel !== papel) {
     const pagina = await reply.viewAsync("acesso-negado.eta", { titulo: "Acesso negado", conta: request.conta });
     return reply.code(403).type("text/html; charset=utf-8").send(pagina);
   }
   return undefined;
+}
+
+export function exigirOrganizador(request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> {
+  return exigirPapel("organizador", request, reply);
+}
+
+export function exigirParticipante(request: FastifyRequest, reply: FastifyReply): Promise<FastifyReply | undefined> {
+  return exigirPapel("participante", request, reply);
+}
+
+export function contaLogada(request: { conta: Conta | null }): Conta {
+  if (!request.conta) throw new Error("rota com papel exigido sem conta logada: a barreira exigirPapel não rodou");
+  return request.conta;
 }

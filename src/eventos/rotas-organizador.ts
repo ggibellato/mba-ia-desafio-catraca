@@ -1,8 +1,11 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type pg from "pg";
 import type { Conta } from "../contas/repositorio.ts";
-import { formatarDataHora, paraCampoDataHora } from "./datas.ts";
-import { formatarPreco, paraCampoPreco } from "./formato.ts";
+import { naoEncontrada } from "../paginas/respostas.ts";
+import { contaLogada } from "../sessao/sessao.ts";
+import { paraCampoDataHora } from "./datas.ts";
+import { paraExibir } from "./exibicao.ts";
+import { paraCampoPreco } from "./formato.ts";
 import {
   buscarDoOrganizador,
   cancelar,
@@ -19,10 +22,6 @@ type Formulario = Record<string, string | undefined>;
 type ComId = { Params: { id: string } };
 type ComIdEFormulario = { Params: { id: string }; Body: Formulario };
 
-export function paraExibir(evento: Evento) {
-  return { ...evento, quando: formatarDataHora(evento.inicio), precoExibido: formatarPreco(evento.preco) };
-}
-
 function valoresDoEvento(evento: Evento): ValoresDoFormulario {
   return {
     nome: evento.nome,
@@ -34,18 +33,10 @@ function valoresDoEvento(evento: Evento): ValoresDoFormulario {
 }
 
 const VALORES_VAZIOS: ValoresDoFormulario = { nome: "", inicio: "", local: "", lotacao: "", preco: "" };
-function organizador(request: { conta: Conta | null }): Conta {
-  if (!request.conta) throw new Error("rota da área do organizador sem conta logada: a barreira exigirOrganizador não rodou");
-  return request.conta;
-}
 
 const indisponivel = (evento: Evento) => `Esta ação não está disponível para um evento ${evento.status}.`;
 
 export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool: pg.Pool }): Promise<void> {
-  function naoEncontrada(reply: FastifyReply, conta: Conta | null) {
-    return reply.code(404).viewAsync("nao-encontrada.eta", { titulo: "Página não encontrada", conta });
-  }
-
   function gestao(reply: FastifyReply, conta: Conta | null, evento: Evento, aviso?: string) {
     return reply.viewAsync("organizador/evento.eta", { titulo: evento.nome, conta, evento: paraExibir(evento), aviso });
   }
@@ -77,10 +68,10 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
     reply: FastifyReply,
     acao: (evento: Evento) => Promise<boolean>,
   ) {
-    const evento = await eventoDaConta(request.params.id, organizador(request));
+    const evento = await eventoDaConta(request.params.id, contaLogada(request));
     if (!evento) return naoEncontrada(reply, request.conta);
     if (!(await acao(evento))) {
-      const atual = await eventoDaConta(request.params.id, organizador(request));
+      const atual = await eventoDaConta(request.params.id, contaLogada(request));
       if (!atual) return naoEncontrada(reply, request.conta);
       return gestao(reply.code(409), request.conta, atual, indisponivel(atual));
     }
@@ -88,7 +79,7 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
   }
 
   app.get("/", async (request, reply) => {
-    const eventos = (await listarDoOrganizador(pool, organizador(request).id)).map(paraExibir);
+    const eventos = (await listarDoOrganizador(pool, contaLogada(request).id)).map(paraExibir);
     return reply.viewAsync("organizador/inicio.eta", { titulo: "Meus eventos", conta: request.conta, eventos });
   });
 
@@ -97,37 +88,37 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
   app.post<{ Body: Formulario }>("/eventos", async (request, reply) => {
     const resultado = validarEvento(request.body, new Date());
     if (!resultado.ok) return formulario(reply.code(422), request.conta, null, resultado.valores, resultado.erros);
-    const evento = await criar(pool, organizador(request).id, resultado.dados);
+    const evento = await criar(pool, contaLogada(request).id, resultado.dados);
     return reply.redirect(`/organizador/eventos/${evento.id}`, 303);
   });
 
   app.get<ComId>("/eventos/:id", async (request, reply) => {
-    const evento = await eventoDaConta(request.params.id, organizador(request));
+    const evento = await eventoDaConta(request.params.id, contaLogada(request));
     return evento ? gestao(reply, request.conta, evento) : naoEncontrada(reply, request.conta);
   });
 
   app.post<ComId>("/eventos/:id/publicar", (request, reply) =>
-    aplicar(request, reply, (evento) => publicar(pool, evento.id, organizador(request).id)),
+    aplicar(request, reply, (evento) => publicar(pool, evento.id, contaLogada(request).id)),
   );
 
   app.get<ComId>("/eventos/:id/editar", async (request, reply) => {
-    const evento = await eventoDaConta(request.params.id, organizador(request));
+    const evento = await eventoDaConta(request.params.id, contaLogada(request));
     if (!evento) return naoEncontrada(reply, request.conta);
     if (evento.status === "cancelado") return gestao(reply.code(409), request.conta, evento, indisponivel(evento));
     return formulario(reply, request.conta, evento, valoresDoEvento(evento), {});
   });
 
   app.post<ComIdEFormulario>("/eventos/:id/editar", async (request, reply) => {
-    const evento = await eventoDaConta(request.params.id, organizador(request));
+    const evento = await eventoDaConta(request.params.id, contaLogada(request));
     if (!evento) return naoEncontrada(reply, request.conta);
     if (evento.status === "cancelado") return gestao(reply.code(409), request.conta, evento, indisponivel(evento));
-    const resultado = validarEvento(request.body, new Date());
+    const resultado = validarEvento(request.body, new Date(), evento.vagasOcupadas);
     if (!resultado.ok) return formulario(reply.code(422), request.conta, evento, resultado.valores, resultado.erros);
-    return aplicar(request, reply, () => editar(pool, evento.id, organizador(request).id, resultado.dados));
+    return aplicar(request, reply, () => editar(pool, evento.id, contaLogada(request).id, resultado.dados));
   });
 
   app.get<ComId>("/eventos/:id/cancelar", async (request, reply) => {
-    const evento = await eventoDaConta(request.params.id, organizador(request));
+    const evento = await eventoDaConta(request.params.id, contaLogada(request));
     if (!evento) return naoEncontrada(reply, request.conta);
     if (evento.status !== "publicado") return gestao(reply.code(409), request.conta, evento, indisponivel(evento));
     return reply.viewAsync("organizador/cancelar.eta", {
@@ -138,6 +129,6 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
   });
 
   app.post<ComId>("/eventos/:id/cancelar", (request, reply) =>
-    aplicar(request, reply, (evento) => cancelar(pool, evento.id, organizador(request).id)),
+    aplicar(request, reply, (evento) => cancelar(pool, evento.id, contaLogada(request).id)),
   );
 }

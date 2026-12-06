@@ -7,3 +7,27 @@
   <dt>Local</dt><dd><%= it.evento.local %></dd>
   <dt>Preço</dt><dd><%= it.evento.precoExibido %></dd>
 </dl>
+<% if (it.compra) { %>
+<p>Vagas disponíveis: <%= it.evento.vagasDisponiveis %></p>
+<section class="compra" aria-label="Compra">
+<% if (it.compra === "esgotado") { %>
+  <p>Ingressos esgotados</p>
+<% } else if (it.compra === "entrar") { %>
+  <p><a href="/entrar">Entrar para comprar</a></p>
+<% } else if (it.compra === "formulario") { %>
+  <form method="post" action="/eventos/<%= it.evento.id %>/comprar">
+    <label for="cartao">Número do cartão</label>
+    <input id="cartao" name="cartao" type="text" inputmode="numeric" autocomplete="cc-number"<% if (it.erroDoCartao) { %> aria-describedby="erro-cartao" aria-invalid="true"<% } %>>
+<% if (it.erroDoCartao) { %>
+    <span id="erro-cartao" class="erro"><%= it.erroDoCartao %></span>
+<% } %>
+    <button type="submit">Comprar</button>
+  </form>
+<% } else { %>
+  <p>Só participantes compram ingressos</p>
+<% } %>
+</section>
+<% } %>
+<% if (it.erroDoCartao && it.compra !== "formulario") { %>
+<p class="erro" role="alert"><%= it.erroDoCartao %></p>
+<% } %>

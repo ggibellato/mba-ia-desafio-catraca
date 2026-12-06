@@ -56,3 +56,11 @@ it("campos ausentes contam como vazios", () => {
   if (resultado.ok) return;
   expect(Object.keys(resultado.erros).sort()).toEqual(["inicio", "local", "lotacao", "nome", "preco"]);
 });
+
+it("lotação menor que as vagas ocupadas é recusada, com o número delas", () => {
+  expect(validarEvento({ ...valido, lotacao: "1" }, agora, 2)).toMatchObject({
+    ok: false,
+    erros: { lotacao: "A lotação não pode ser menor que as vagas ocupadas (2)" },
+  });
+  expect(validarEvento({ ...valido, lotacao: "2" }, agora, 2).ok).toBe(true);
+});

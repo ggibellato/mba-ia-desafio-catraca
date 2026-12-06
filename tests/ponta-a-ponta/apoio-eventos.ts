@@ -29,6 +29,12 @@ export function publicarEvento(base: string, cookie: string, id: number): Promis
   return enviar(base, `/organizador/eventos/${id}/publicar`, {}, cookie);
 }
 
+export async function eventoAVenda(base: string, cookie: string, mudancas: Record<string, string> = {}): Promise<number> {
+  const id = await criarEvento(base, cookie, mudancas);
+  await publicarEvento(base, cookie, id);
+  return id;
+}
+
 export function cancelarEvento(base: string, cookie: string, id: number): Promise<Response> {
   return enviar(base, `/organizador/eventos/${id}/cancelar`, {}, cookie);
 }

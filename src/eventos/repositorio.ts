@@ -15,6 +15,7 @@ export interface Evento extends DadosEvento {
   organizadorId: number;
   status: StatusDoEvento;
   canceladoEm: Date | null;
+  vagasOcupadas: number;
 }
 
 const ID_DO_EVENTO = /^\d{1,15}$/;
@@ -24,7 +25,7 @@ export function lerIdDoEvento(texto: string): number | null {
 }
 
 const COLUNAS = `id::integer as id, organizador_id::integer as "organizadorId", nome, inicio, local, lotacao, preco,
-  status, cancelado_em as "canceladoEm"`;
+  status, cancelado_em as "canceladoEm", vagas_ocupadas as "vagasOcupadas"`;
 
 export async function criar(pool: pg.Pool, organizadorId: number, dados: DadosEvento): Promise<Evento> {
   const { rows } = await pool.query<Evento>(
@@ -80,7 +81,7 @@ export function editar(pool: pg.Pool, id: number, organizadorId: number, dados: 
   return alterou(
     pool,
     `update eventos set nome = $3, inicio = $4, local = $5, lotacao = $6, preco = $7
-      where id = $1 and organizador_id = $2 and status <> 'cancelado'`,
+      where id = $1 and organizador_id = $2 and status <> 'cancelado' and vagas_ocupadas <= $6`,
     [id, organizadorId, dados.nome, dados.inicio, dados.local, dados.lotacao, dados.preco],
   );
 }

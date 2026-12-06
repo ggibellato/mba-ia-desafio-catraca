@@ -8,6 +8,7 @@
     <h2><a href="/eventos/<%= evento.id %>"><%= evento.nome %></a></h2>
     <p><%= evento.quando %> · <%= evento.local %></p>
     <p><%= evento.precoExibido %></p>
+    <p>Vagas disponíveis: <%= evento.vagasDisponiveis %></p>
   </li>
 <% } %>
 </ul>

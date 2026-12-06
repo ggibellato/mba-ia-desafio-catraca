@@ -13,6 +13,8 @@
       <span><%= it.conta.nome %></span>
 <% if (it.conta.papel === "organizador") { %>
       <a href="/organizador">Área do organizador</a>
+<% } else if (it.conta.papel === "participante") { %>
+      <a href="/meus-ingressos">Meus ingressos</a>
 <% } %>
       <form method="post" action="/sair" style="display:inline">
         <button type="submit">Sair</button>

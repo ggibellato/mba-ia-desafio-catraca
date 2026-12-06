@@ -48,8 +48,3 @@ export async function buscarPorEmail(pool: pg.Pool, email: string): Promise<Cont
   );
   return rows[0] ?? null;
 }
-
-export async function buscarContaPorId(pool: pg.Pool, id: number): Promise<Conta | null> {
-  const { rows } = await pool.query<Conta>(`select ${COLUNAS} from contas where id = $1`, [id]);
-  return rows[0] ?? null;
-}

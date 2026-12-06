@@ -12,9 +12,10 @@ import { registrarSessao } from "./sessao/sessao.ts";
 export interface OpcoesApp {
   pool: pg.Pool;
   logger?: boolean;
+  fatorAtraso?: number;
 }
 
-export async function criarApp({ pool, logger = true }: OpcoesApp): Promise<FastifyInstance> {
+export async function criarApp({ pool, logger = true, fatorAtraso = 1 }: OpcoesApp): Promise<FastifyInstance> {
   const app = Fastify({ logger });
   await app.register(formbody);
   await app.register(cookie);
@@ -24,7 +25,7 @@ export async function criarApp({ pool, logger = true }: OpcoesApp): Promise<Fast
     layout: "layout.eta",
   });
   registrarSessao(app, pool);
-  await app.register(rotasPaginas, { pool });
+  await app.register(rotasPaginas, { pool, fatorAtraso });
   await app.register(rotasContas, { pool });
   return app;
 }

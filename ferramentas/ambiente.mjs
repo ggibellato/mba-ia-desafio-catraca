@@ -12,7 +12,9 @@ export function lerEnv(caminho = ".env") {
   const valores = {};
   for (const linha of readFileSync(caminho, "utf8").split(/\r?\n/)) {
     const par = linha.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (par) valores[par[1]] = par[2].replace(/^(["'])(.*)\1$/, "$2");
+    if (!par) continue;
+    const entreAspas = par[2].match(/^(["'])(.*)\1$/);
+    valores[par[1]] = entreAspas ? entreAspas[2] : par[2].replace(/\s+#.*$/, "");
   }
   return valores;
 }
@@ -30,7 +32,7 @@ export function falhar(mensagem) {
 export function lerAmbiente() {
   const env = { ...lerEnv(), ...apenas(process.env, ["CATRACA_BANCO", "CATRACA_PORTAS_APP"]) };
   const banco = env.CATRACA_BANCO ?? "catraca";
-  if (!/^[a-z][a-z0-9_]{0,40}$/.test(banco)) {
+  if (!/^[a-z][a-z0-9_]{0,55}$/.test(banco)) {
     falhar(`CATRACA_BANCO "${banco}" inválido: use letras minúsculas, números e _, começando por letra.`);
   }
   let faixa = null;

@@ -8,7 +8,7 @@ if (!branch) falhar("Uso: npm run nova-worktree -- <branch> [base]");
 if (!existsSync(ENV_EXEMPLO)) falhar(`${ENV_EXEMPLO} não encontrado: rode na raiz do clone.`);
 
 const nome = branch.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-if (!/^[a-z]/.test(nome)) falhar(`Branch "${branch}" precisa começar por uma letra para virar nome de banco.`);
+if (!nome) falhar(`Branch "${branch}" precisa ter letras ou números para virar nome de banco.`);
 
 const pasta = resolve("..", `${basename(process.cwd())}-${nome}`);
 const git = (...args) => spawnSync("git", args, { encoding: "utf8" });
