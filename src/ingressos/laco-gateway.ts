@@ -1,12 +1,6 @@
 import type pg from "pg";
+import { type AoFalhar, iniciarLacoPeriodico, type OpcoesDoLaco } from "../banco/laco-periodico.ts";
 import { emTransacao } from "../banco/transacao.ts";
-
-type AoFalhar = (erro: unknown) => void;
-
-export interface OpcoesDoLaco {
-  intervaloMs?: number;
-  aoFalhar?: AoFalhar;
-}
 
 const LOTE = 100;
 
@@ -54,27 +48,5 @@ export function iniciarLacoDoGateway(
   pool: pg.Pool,
   { intervaloMs = 250, aoFalhar = console.error }: OpcoesDoLaco = {},
 ): () => Promise<void> {
-  let parado = false;
-  let proxima: NodeJS.Timeout | undefined;
-  let voltaAtual: Promise<void>;
-
-  async function volta(): Promise<void> {
-    try {
-      await aplicarRespostasVencidas(pool, aoFalhar);
-    } catch (erro) {
-      aoFalhar(erro);
-    }
-    if (!parado) {
-      proxima = setTimeout(() => {
-        voltaAtual = volta();
-      }, intervaloMs);
-    }
-  }
-
-  voltaAtual = volta();
-  return async () => {
-    parado = true;
-    clearTimeout(proxima);
-    await voltaAtual;
-  };
+  return iniciarLacoPeriodico(() => aplicarRespostasVencidas(pool, aoFalhar), { intervaloMs, aoFalhar });
 }
