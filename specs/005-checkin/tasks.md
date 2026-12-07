@@ -96,10 +96,10 @@
 
 ## Fase 8: Acabamento
 
-- [ ] T019 [P] `AGENTS.md`: `checkin/` na lista de módulos de `src/` (só a linha da F05)
-- [ ] T020 [P] `docs/estado.json`: só a linha da F05, `em_implementacao`
-- [ ] T021 Rodar o roteiro de [quickstart.md](quickstart.md) com `npm run subir` e registrar as saídas no PR
-- [ ] T022 `npm run gates` verde; marcar as tarefas concluídas neste arquivo
+- [X] T019 [P] `AGENTS.md`: `checkin/` na lista de módulos de `src/` (só a linha da F05)
+- [X] T020 [P] `docs/estado.json`: só a linha da F05, `em_implementacao`
+- [X] T021 Rodar o roteiro de [quickstart.md](quickstart.md) com `npm run subir` e registrar as saídas no PR
+- [X] T022 `npm run gates` verde; marcar as tarefas concluídas neste arquivo
 
 ## Dependências e ordem
 
