@@ -76,11 +76,11 @@
 
 ### Testes
 
-- [ ] T015 [US4] `tests/ponta-a-ponta/checkin-cancelado.test.ts`: com um confirmado, cancelar o evento pela rota de gestão e, logo em seguida, fazer o check-in dele → `Evento cancelado` (antes de qualquer propagação: o status do ingresso no banco ainda é `confirmed`); a página do evento cancelado ainda tem o campo; código de outro evento → `Ingresso inválido para este evento`; um ingresso com `checked_in` verdadeiro antes do cancelamento → `Evento cancelado` (F05-AC6, F05-AC7, X-F02-F05-2)
+- [X] T015 [US4] `tests/ponta-a-ponta/checkin-cancelado.test.ts`: com um confirmado, cancelar o evento pela rota de gestão e, logo em seguida, fazer o check-in dele → `Evento cancelado` (antes de qualquer propagação: o status do ingresso no banco ainda é `confirmed`); a página do evento cancelado ainda tem o campo; código de outro evento → `Ingresso inválido para este evento`; um ingresso com `checked_in` verdadeiro antes do cancelamento → `Evento cancelado` (F05-AC6, F05-AC7, X-F02-F05-2)
 
 ### Implementação
 
-- [ ] T016 [US4] Ajustar só o que T015 reprovar; se nada reprovar, registrar no PR. Prova por mutação: verificar "evento cancelado" antes de "ingresso inexistente" reprova o caso F05-AC7; restaurar
+- [X] T016 [US4] Ajustar só o que T015 reprovar; se nada reprovar, registrar no PR. Prova por mutação: verificar "evento cancelado" antes de "ingresso inexistente" reprova o caso F05-AC7; restaurar
 
 ## Fase 7: História 5 — Só o dono (P1)
 
