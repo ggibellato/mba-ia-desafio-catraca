@@ -74,7 +74,8 @@ it("a resposta tardia de um ingresso de evento cancelado não muda o ingresso ne
     )
     .toBe(true);
 
+  // A propagação do cancelamento já levou o pendente a cancelado e devolveu a vaga; a resposta vencida não desfaz.
   const [linha] = await meusIngressos(app.base, compra.cookie);
-  expect(linha?.status).toBe("pendente");
-  expect(await vagasOcupadas(app.pool, id)).toBe(1);
+  expect(linha?.status).toBe("cancelado");
+  expect(await vagasOcupadas(app.pool, id)).toBe(0);
 });

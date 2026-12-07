@@ -172,21 +172,30 @@ it("um laço novo conclui na primeira volta as propagações que ficaram no banc
   expect(await vagasOcupadas(pool, segundo.eventoId)).toBe(0);
 });
 
+// Pool simulado: a volta encontra os eventos 1 e 2, e a transação do evento 1 falha. Sem corromper o banco
+// compartilhado, que os laços das outras suítes também leem.
 it("a falha num evento não impede a volta de propagar os outros", async () => {
-  const quebrado = await eventoComOsQuatroStatus();
-  const bom = await eventoComOsQuatroStatus();
-  await cancelar(pool, quebrado.eventoId, contas.organizador);
-  await cancelar(pool, bom.eventoId, contas.organizador);
-  // vagas abaixo do que a propagação devolve: a restrição de vagas não negativas faz a transação falhar
-  await pool.query("update eventos set vagas_ocupadas = 0 where id = $1", [quebrado.eventoId]);
+  const erro = new Error("falha no evento 1");
+  const travados: number[] = [];
+  const cliente = {
+    query: async (sql: string, parametros?: unknown[]) => {
+      if (sql.includes("for update")) {
+        const eventoId = parametros![0] as number;
+        if (eventoId === 1) throw erro;
+        travados.push(eventoId);
+      }
+      return { rows: [], rowCount: 0 };
+    },
+    release: () => {},
+  };
+  const poolSimulado = {
+    query: async () => ({ rows: [{ id: 1 }, { id: 2 }] }),
+    connect: async () => cliente,
+  } as unknown as pg.Pool;
   const aoFalhar = vi.fn();
 
-  await propagarCancelamentosPendentes(pool, aoFalhar);
+  await propagarCancelamentosPendentes(poolSimulado, aoFalhar);
 
-  expect(await contagemPorStatus(bom.eventoId)).toEqual({ refunded: 2, declined: 1, cancelled: 1 });
-  expect(await statusDoIngresso(pool, quebrado.pendente.id)).toBe("pending");
-  expect(aoFalhar).toHaveBeenCalledTimes(1);
-  await pool.query("update eventos set vagas_ocupadas = 3 where id = $1", [quebrado.eventoId]);
-  await propagarCancelamentosPendentes(pool);
-  expect(await statusDoIngresso(pool, quebrado.pendente.id)).toBe("cancelled");
+  expect(aoFalhar).toHaveBeenCalledExactlyOnceWith(erro);
+  expect(travados).toEqual([2]);
 });

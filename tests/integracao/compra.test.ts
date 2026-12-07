@@ -73,7 +73,8 @@ describe("a migração 003 recusa estado inválido no próprio banco", () => {
   });
 
   it("código repetido", async () => {
-    await inserirIngresso({ codigo: "REPETE22" });
+    // recusado: não ocupa vaga, então o evento continua coerente para os laços que o lerem depois
+    await inserirIngresso({ codigo: "REPETE22", status: "declined" });
     await expect(inserirIngresso({ codigo: "REPETE22" })).rejects.toMatchObject({ code: VIOLACAO_DE_UNICIDADE });
   });
 });

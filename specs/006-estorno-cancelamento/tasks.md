@@ -37,12 +37,12 @@
 
 ### Testes
 
-- [ ] T008 [P] [US1] `tests/ponta-a-ponta/apoio-cancelamento.ts`: `statusDoEvento(pool, eventoId)` → contagem por status; `esperarSemValidos(pool, eventoId, limiteMs)` por sondagem curta, sem espera fixa
-- [ ] T009 [US1] `tests/ponta-a-ponta/cancelamento-vitrine.test.ts`: participante compra `0001` (esperar `confirmado`) e `0003` (pendente); o organizador cancela pela rota de gestão (`POST /organizador/eventos/:id/cancelar`); em até 10 s, "Meus ingressos" mostra `estornado` e `cancelado`, e o evento tem zero `pending`/`confirmed` e `vagas_ocupadas` zero (F06-AC1, X-F02-F06-1, X-F03-F06-1); `tests/ponta-a-ponta/cancelamento-api.test.ts`: T5 (`0003`) e T6 (`0001`, esperar `confirmed` pela consulta) pela API; cancelar; em até 10 s, a consulta mostra T6 `refunded` e T5 `cancelled` (X-F04-F06-1)
+- [X] T008 [P] [US1] `tests/ponta-a-ponta/apoio-cancelamento.ts`: `statusDoEvento(pool, eventoId)` → contagem por status; `esperarSemValidos(pool, eventoId, limiteMs)` por sondagem curta, sem espera fixa
+- [X] T009 [US1] `tests/ponta-a-ponta/cancelamento-vitrine.test.ts`: participante compra `0001` (esperar `confirmado`) e `0003` (pendente); o organizador cancela pela rota de gestão (`POST /organizador/eventos/:id/cancelar`); em até 10 s, "Meus ingressos" mostra `estornado` e `cancelado`, e o evento tem zero `pending`/`confirmed` e `vagas_ocupadas` zero (F06-AC1, X-F02-F06-1, X-F03-F06-1); `tests/ponta-a-ponta/cancelamento-api.test.ts`: T5 (`0003`) e T6 (`0001`, esperar `confirmed` pela consulta) pela API; cancelar; em até 10 s, a consulta mostra T6 `refunded` e T5 `cancelled` (X-F04-F06-1)
 
 ### Implementação
 
-- [ ] T010 [US1] Ligar o laço: `src/servidor.ts` inicia `iniciarLacoDaPropagacao` depois de migrar e da seed (com `aoFalhar` no log) e o para antes de fechar o pool no `SIGTERM`/`SIGINT`; `subirApp` (`tests/ponta-a-ponta/apoio-http.ts`) o inicia com `intervaloMs` 200 e o para em `fechar` (research.md §4)
+- [X] T010 [US1] Ligar o laço: `src/servidor.ts` inicia `iniciarLacoDaPropagacao` depois de migrar e da seed (com `aoFalhar` no log) e o para antes de fechar o pool no `SIGTERM`/`SIGINT`; `subirApp` (`tests/ponta-a-ponta/apoio-http.ts`) o inicia com `intervaloMs` 200 e o para em `fechar` (research.md §4)
 
 ## Fase 4: História 2 — A resposta tardia não desfaz (P1)
 
