@@ -13,7 +13,7 @@
 
 ## Fase 1: Setup
 
-- [ ] T001 Conferir a base: `npm run gates` passa na branch recém-criada a partir da `main`; nenhuma dependência nova nem migração (plan.md, Contexto técnico)
+- [X] T001 Conferir a base: `npm run gates` passa na branch recém-criada a partir da `main`; nenhuma dependência nova nem migração (plan.md, Contexto técnico)
 
 ## Fase 2: Fundação (bloqueia todas as histórias)
 
