@@ -88,11 +88,11 @@
 
 ### Testes
 
-- [ ] T017 [US5] `tests/ponta-a-ponta/checkin-acesso.test.ts`: `POST /organizador/eventos/:id/checkin` do evento do organizador A como organizador B → `404` "Página não encontrada"; como participante → `403`; como visitante → `303` `/entrar`; num rascunho do próprio organizador → `409`; em todos, o `checked_in` de um ingresso confirmado do evento continua falso (R13; contracts/paginas.md)
+- [X] T017 [US5] `tests/ponta-a-ponta/checkin-acesso.test.ts`: `POST /organizador/eventos/:id/checkin` do evento do organizador A como organizador B → `404` "Página não encontrada"; como participante → `403`; como visitante → `303` `/entrar`; num rascunho do próprio organizador → `409`; em todos, o `checked_in` de um ingresso confirmado do evento continua falso (R13; contracts/paginas.md)
 
 ### Implementação
 
-- [ ] T018 [US5] Ajustar só o que T017 reprovar; se nada reprovar, registrar no PR
+- [X] T018 [US5] Ajustar só o que T017 reprovar; se nada reprovar, registrar no PR
 
 ## Fase 8: Acabamento
 
