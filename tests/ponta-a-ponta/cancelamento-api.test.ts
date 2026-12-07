@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { vagasOcupadas } from "../apoio.ts";
 import { esperarSemValidos } from "./apoio-cancelamento.ts";
@@ -9,7 +9,16 @@ import { type AppNoAr, entrarComo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA] = CONTAS_SEED;
 const PRAZO_DA_PROPAGACAO_MS = 10_000;
+// Com o fator 0,1, o gateway responde a um cartão final 0003 em até 3,95 s depois da compra.
+const TEMPO_DO_GATEWAY_LENTO_MS = 4500;
+// Com os tempos reais, o gateway responde a um cartão final 0001 em até 4,5 s depois da compra.
+const TEMPO_DO_GATEWAY_RAPIDO_REAL_MS = 5000;
 
+function esperar(ms: number): Promise<void> {
+  return new Promise((resolver) => setTimeout(resolver, Math.max(0, ms)));
+}
+
+describe("com o atraso do gateway encurtado (fator 0,1)", () => {
 let app: AppNoAr;
 let cookieOrganizador: string;
 
@@ -23,6 +32,7 @@ it(
   "pela API, cancelar o evento leva o confirmado a refunded e o pendente a cancelled em até 10 s (X-F04-F06-1)",
   async () => {
     const eventoId = await eventoAVenda(app.base, cookieOrganizador, { nome: "Cancelamento API", lotacao: "5" });
+    const compraDoT5 = Date.now();
     const t5 = ticketIdDe(await comprarPelaApi(app.base, eventoId, CARTAO_APROVA_LENTO));
     const t6 = ticketIdDe(await comprarPelaApi(app.base, eventoId, CARTAO_APROVA_RAPIDO));
     await esperarStatusNaApi(app.base, t6, "confirmed", 2000);
@@ -34,6 +44,44 @@ it(
     await esperarStatusNaApi(app.base, t5, "cancelled", PRAZO_DA_PROPAGACAO_MS);
     await esperarSemValidos(app.pool, eventoId, PRAZO_DA_PROPAGACAO_MS);
     expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
+
+    // Passado o tempo do gateway, a resposta tardia não desfaz nada.
+    await esperar(TEMPO_DO_GATEWAY_LENTO_MS - (Date.now() - compraDoT5));
+    expect(await statusNaApi(app.base, t5)).toBe("cancelled");
+    expect(await statusNaApi(app.base, t6)).toBe("refunded");
+    expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
   },
   30_000,
 );
+});
+
+describe("com os tempos reais do gateway", () => {
+  let app: AppNoAr;
+  let cookieOrganizador: string;
+
+  beforeAll(async () => {
+    app = await subirApp({ fatorAtraso: 1 });
+    cookieOrganizador = await entrarComo(app.base, organizadorA);
+  });
+  afterAll(() => app.fechar());
+
+  it(
+    "compra pela API e cancelamento logo em seguida: cancelled, e continua depois da resposta do gateway (X-F04-F06-2)",
+    async () => {
+      const eventoId = await eventoAVenda(app.base, cookieOrganizador, { nome: "Cancelamento imediato API", lotacao: "5" });
+      const compra = Date.now();
+      const ticketId = ticketIdDe(await comprarPelaApi(app.base, eventoId, CARTAO_APROVA_RAPIDO));
+
+      expect(await statusNaApi(app.base, ticketId)).toBe("pending");
+      expect((await cancelarEvento(app.base, cookieOrganizador, eventoId)).status).toBe(303);
+      // o gateway responde em no mínimo 2 s: o cancelamento chegou antes da resposta
+      expect(Date.now() - compra).toBeLessThan(2000);
+
+      await esperarStatusNaApi(app.base, ticketId, "cancelled", PRAZO_DA_PROPAGACAO_MS);
+      await esperar(TEMPO_DO_GATEWAY_RAPIDO_REAL_MS - (Date.now() - compra));
+      expect(await statusNaApi(app.base, ticketId)).toBe("cancelled");
+      expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
+    },
+    30_000,
+  );
+});

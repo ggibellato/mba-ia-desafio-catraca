@@ -50,11 +50,11 @@
 
 ### Testes
 
-- [ ] T011 [US2] Em `cancelamento-vitrine.test.ts` e `cancelamento-api.test.ts`: depois do tempo do gateway (fator 0,1: esperar 4,5 s desde a compra `0003`), o pendente continua `cancelado`/`cancelled` e o estornado continua `estornado`/`refunded` (F06-AC2, X-F03-F06-1, X-F04-F06-1); compra pela API com `0001` e cancelamento logo em seguida, numa `subirApp({ fatorAtraso: 1 })` (tempos reais: o gateway responde em 2 a 4,5 s, janela folgada para cancelar antes; com o fator 0,1 seria uma corrida de 0,2 s); o teste confere que o ingresso ainda estava `pending` ao cancelar → `cancelled` em até 10 s e ainda `cancelled` 5 s depois da compra (X-F04-F06-2)
+- [X] T011 [US2] Em `cancelamento-vitrine.test.ts` e `cancelamento-api.test.ts`: depois do tempo do gateway (fator 0,1: esperar 4,5 s desde a compra `0003`), o pendente continua `cancelado`/`cancelled` e o estornado continua `estornado`/`refunded` (F06-AC2, X-F03-F06-1, X-F04-F06-1); compra pela API com `0001` e cancelamento logo em seguida, numa `subirApp({ fatorAtraso: 1 })` (tempos reais: o gateway responde em 2 a 4,5 s, janela folgada para cancelar antes; com o fator 0,1 seria uma corrida de 0,2 s); o teste confere que o ingresso ainda estava `pending` ao cancelar → `cancelled` em até 10 s e ainda `cancelled` 5 s depois da compra (X-F04-F06-2)
 
 ### Implementação
 
-- [ ] T012 [US2] Ajustar só o que T011 reprovar (a garantia vem da ordem de travas e do laço do gateway da F03); se nada reprovar, registrar no PR
+- [X] T012 [US2] Ajustar só o que T011 reprovar (a garantia vem da ordem de travas e do laço do gateway da F03); se nada reprovar, registrar no PR
 
 ## Fase 5: História 3 — Recusados e check-ins ficam como estavam (P1)
 

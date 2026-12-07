@@ -8,6 +8,12 @@ import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-ht
 
 const [organizadorA] = CONTAS_SEED;
 const PRAZO_DA_PROPAGACAO_MS = 10_000;
+// Com o fator 0,1, o gateway responde a um cartão final 0003 em até 3,95 s depois da compra.
+const TEMPO_DO_GATEWAY_LENTO_MS = 4500;
+
+function esperar(ms: number): Promise<void> {
+  return new Promise((resolver) => setTimeout(resolver, Math.max(0, ms)));
+}
 
 let app: AppNoAr;
 let cookieOrganizador: string;
@@ -38,6 +44,7 @@ it(
     const cookie = await participanteNovo(app.base);
     const confirmado = await comprar(cookie, eventoId, CARTAO_APROVA_RAPIDO);
     await esperarStatus(app.base, cookie, confirmado, "confirmado", 2000);
+    const compraDoPendente = Date.now();
     const pendente = await comprar(cookie, eventoId, CARTAO_APROVA_LENTO);
     expect(await statusEmMeusIngressos(cookie, pendente)).toBe("pendente");
 
@@ -47,6 +54,12 @@ it(
     await esperarStatus(app.base, cookie, pendente, "cancelado", PRAZO_DA_PROPAGACAO_MS);
     await esperarSemValidos(app.pool, eventoId, PRAZO_DA_PROPAGACAO_MS);
     expect(await statusDoEvento(app.pool, eventoId)).toEqual({ cancelled: 1, refunded: 1 });
+    expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
+
+    // F06-AC2: passado o tempo do gateway, a resposta tardia não desfaz nada.
+    await esperar(TEMPO_DO_GATEWAY_LENTO_MS - (Date.now() - compraDoPendente));
+    expect(await statusEmMeusIngressos(cookie, pendente)).toBe("cancelado");
+    expect(await statusEmMeusIngressos(cookie, confirmado)).toBe("estornado");
     expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
   },
   30_000,
