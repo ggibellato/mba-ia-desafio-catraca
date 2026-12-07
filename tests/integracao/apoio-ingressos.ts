@@ -1,7 +1,9 @@
 import type pg from "pg";
 import { buscarPorEmail } from "../../src/contas/repositorio.ts";
 import { criar, publicar } from "../../src/eventos/repositorio.ts";
+import { sortearCodigo } from "../../src/ingressos/codigo.ts";
 import { comprar, type PedidoDeCompra } from "../../src/ingressos/compra.ts";
+import type { StatusDoIngresso } from "../../src/ingressos/status.ts";
 import { CONTAS_SEED, rodarSeed } from "../../src/seed.ts";
 import { poolMigrado } from "../apoio.ts";
 
@@ -65,4 +67,30 @@ export async function ingressosDoEvento(pool: pg.Pool, eventoId: number): Promis
 export async function statusDoIngresso(pool: pg.Pool, id: number): Promise<string> {
   const { rows } = await pool.query<{ status: string }>("select status from ingressos where id = $1", [id]);
   return rows[0]!.status;
+}
+
+// Um ingresso direto no banco, no status pedido (sem passar pela compra nem pelo gateway).
+export async function ingressoNoBanco(
+  pool: pg.Pool,
+  eventoId: number,
+  status: StatusDoIngresso = "confirmed",
+  checkedIn = false,
+): Promise<{ id: number; codigo: string }> {
+  const codigo = sortearCodigo();
+  const { rows } = await pool.query<{ id: number }>(
+    `insert into ingressos (codigo, evento_id, status, checked_in, preco_pago, canal, email_comprador,
+       gateway_aprova, gateway_responde_em)
+     values ($1, $2, $3, $4, 10000, 'api', 'porta@exemplo.com', true, now())
+     returning id::integer as id`,
+    [codigo, eventoId, status, checkedIn],
+  );
+  return { id: rows[0]!.id, codigo };
+}
+
+export async function linhaDoIngresso(pool: pg.Pool, id: number): Promise<{ status: string; checked_in: boolean }> {
+  const { rows } = await pool.query<{ status: string; checked_in: boolean }>(
+    "select status, checked_in from ingressos where id = $1",
+    [id],
+  );
+  return rows[0]!;
 }
