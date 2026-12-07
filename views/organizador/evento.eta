@@ -23,4 +23,14 @@
 <% if (it.acoes.cancelar) { %>
 <p><a href="/organizador/eventos/<%= it.evento.id %>/cancelar">Cancelar evento</a></p>
 <% } %>
+<% if (it.acoes.checkin) { %>
+<form method="post" action="/organizador/eventos/<%= it.evento.id %>/checkin">
+  <label for="codigo">Código do ingresso</label>
+  <input id="codigo" name="codigo" type="text" autocomplete="off"<% if (it.checkin) { %> autofocus<% } %>>
+  <button type="submit">Fazer check-in</button>
+</form>
+<% if (it.checkin) { %>
+<p class="checkin" role="status"><%= it.checkin %></p>
+<% } %>
+<% } %>
 <p><a href="/organizador">Voltar para Meus eventos</a></p>
