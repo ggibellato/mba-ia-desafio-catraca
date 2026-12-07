@@ -64,11 +64,11 @@
 
 ### Testes
 
-- [ ] T013 [US3] Em `tests/ponta-a-ponta/checkin-pagina.test.ts`: pendente da vitrine (`0003`) e pendente da API (`0004`) → `Ingresso não confirmado`; recusado (`0002`, esperar `recusado`) → `Ingresso não confirmado`; `ZZZZZZZZ` → `Ingresso inválido para este evento`; código de um ingresso de outro evento do mesmo organizador e de um evento do organizador B → `Ingresso inválido para este evento`, e a página não contém o nome do outro evento; nenhum desses muda `checked_in` nem `status` (F05-AC3, F05-AC4, F05-AC5)
+- [X] T013 [US3] Em `tests/ponta-a-ponta/checkin-pagina.test.ts`: pendente da vitrine (`0003`) e pendente da API (`0004`) → `Ingresso não confirmado`; recusado (`0002`, esperar `recusado`) → `Ingresso não confirmado`; `ZZZZZZZZ` → `Ingresso inválido para este evento`; código de um ingresso de outro evento do mesmo organizador e de um evento do organizador B → `Ingresso inválido para este evento`, e a página não contém o nome do outro evento; nenhum desses muda `checked_in` nem `status` (F05-AC3, F05-AC4, F05-AC5)
 
 ### Implementação
 
-- [ ] T014 [US3] Ajustar só o que T013 reprovar; se nada reprovar, registrar no PR
+- [X] T014 [US3] Ajustar só o que T013 reprovar; se nada reprovar, registrar no PR
 
 ## Fase 6: História 4 — Evento cancelado (P1)
 

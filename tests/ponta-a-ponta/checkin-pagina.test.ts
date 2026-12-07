@@ -2,11 +2,19 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { chamarApi, comprarPelaApi, esperarStatusNaApi, numeroDoIngresso, ticketIdDe } from "./apoio-api.ts";
 import { fazerCheckinPelaPagina } from "./apoio-checkin.ts";
-import { CARTAO_APROVA_RAPIDO, comprarPelaVitrine, esperarStatus, meusIngressos } from "./apoio-compra.ts";
+import {
+  CARTAO_APROVA_LENTO,
+  CARTAO_APROVA_RAPIDO,
+  CARTAO_RECUSA_LENTO,
+  CARTAO_RECUSA_RAPIDO,
+  comprarPelaVitrine,
+  esperarStatus,
+  meusIngressos,
+} from "./apoio-compra.ts";
 import { criarEvento, eventoAVenda, textoDe } from "./apoio-eventos.ts";
 import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-http.ts";
 
-const [organizadorA] = CONTAS_SEED;
+const [organizadorA, organizadorB] = CONTAS_SEED;
 
 let app: AppNoAr;
 let cookieA: string;
@@ -116,6 +124,64 @@ describe("o mesmo código não entra duas vezes (F05-AC2)", () => {
         fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo),
       ]);
       expect(respostas.map((r) => r.mensagem).sort()).toEqual(["Entrada liberada", "Ingresso já utilizado"]);
+    }
+  });
+});
+
+describe("mensagem certa para quem não entra (F05-AC3 a AC5)", () => {
+  let eventoId: number;
+
+  beforeAll(async () => {
+    eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in recusas", lotacao: "10" });
+  });
+
+  async function confereNegado(codigo: string, mensagem: string) {
+    const id = await idPeloCodigo(codigo.trim().toUpperCase());
+    const antes = await linhaDoIngresso(id);
+    const resposta = await fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo);
+    expect(resposta.status).toBe(200);
+    expect(resposta.mensagem).toBe(mensagem);
+    expect(resposta.campoVazio).toBe(true);
+    expect(await linhaDoIngresso(id)).toEqual({ ...antes, checked_in: false });
+    return resposta;
+  }
+
+  it("pendente da vitrine (0003) e da API (0004) → Ingresso não confirmado (X-F03-F05-1, X-F04-F05-1)", async () => {
+    const daVitrine = await compraNaVitrine(eventoId, CARTAO_APROVA_LENTO);
+    const daApi = ((await comprarPelaApi(app.base, eventoId, CARTAO_RECUSA_LENTO)).corpo as { code: string }).code;
+    await confereNegado(daVitrine, "Ingresso não confirmado");
+    await confereNegado(daApi, "Ingresso não confirmado");
+    expect((await linhaDoIngresso(await idPeloCodigo(daVitrine))).status).toBe("pending");
+  });
+
+  it("recusado (0002) → Ingresso não confirmado", async () => {
+    const codigo = await compraNaVitrine(eventoId, CARTAO_RECUSA_RAPIDO);
+    await esperarStatus(app.base, cookieParticipante, codigo, "recusado", 3000);
+    await confereNegado(codigo, "Ingresso não confirmado");
+    expect((await linhaDoIngresso(await idPeloCodigo(codigo))).status).toBe("declined");
+  });
+
+  it("código inexistente → Ingresso inválido para este evento", async () => {
+    const resposta = await fazerCheckinPelaPagina(app.base, cookieA, eventoId, "ZZZZZZZZ");
+    expect(resposta.status).toBe(200);
+    expect(resposta.mensagem).toBe("Ingresso inválido para este evento");
+    expect(resposta.campoVazio).toBe(true);
+  });
+
+  it("código de outro evento, do mesmo organizador ou do B → Ingresso inválido, sem revelar o outro evento (X-F02-F05-1)", async () => {
+    const cookieB = await entrarComo(app.base, organizadorB!);
+    const outros = [
+      await eventoAVenda(app.base, cookieA, { nome: "Outro evento do A", lotacao: "10" }),
+      await eventoAVenda(app.base, cookieB, { nome: "Evento do organizador B", lotacao: "10" }),
+    ];
+    for (const outro of outros) {
+      const compra = await comprarPelaApi(app.base, outro, CARTAO_APROVA_RAPIDO);
+      await esperarStatusNaApi(app.base, ticketIdDe(compra), "confirmed", 3000);
+      const codigo = (compra.corpo as { code: string }).code;
+      const resposta = await confereNegado(codigo, "Ingresso inválido para este evento");
+      expect(resposta.texto).not.toContain("Outro evento do A");
+      expect(resposta.texto).not.toContain("Evento do organizador B");
+      expect((await linhaDoIngresso(await idPeloCodigo(codigo))).status).toBe("confirmed");
     }
   });
 });
