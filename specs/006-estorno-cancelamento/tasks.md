@@ -62,11 +62,11 @@
 
 ### Testes
 
-- [ ] T013 [US3] Em `cancelamento-vitrine.test.ts`: um recusado (`0002`, esperar `recusado`) continua `recusado` depois do cancelamento; um confirmado com `checked_in` verdadeiro (marcado direto no banco, porque o check-in é da F05) fica `refunded` e continua com `checked_in` verdadeiro na consulta da API (`checkedIn` `true`) (F06-AC3, FR-004)
+- [X] T013 [US3] Em `cancelamento-vitrine.test.ts`: um recusado (`0002`, esperar `recusado`) continua `recusado` depois do cancelamento; um confirmado com `checked_in` verdadeiro (marcado direto no banco, porque o check-in é da F05) fica `refunded` e continua com `checked_in` verdadeiro na consulta da API (`checkedIn` `true`) (F06-AC3, FR-004)
 
 ### Implementação
 
-- [ ] T014 [US3] Ajustar só o que T013 reprovar; se nada reprovar, registrar no PR
+- [X] T014 [US3] Ajustar só o que T013 reprovar; se nada reprovar, registrar no PR
 
 ## Fase 6: História 4 — Retoma depois de reiniciar (P1)
 

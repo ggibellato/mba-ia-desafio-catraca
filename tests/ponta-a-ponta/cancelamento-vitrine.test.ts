@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
 import { vagasOcupadas } from "../apoio.ts";
+import { chamarApi, idDoIngresso } from "./apoio-api.ts";
 import { esperarSemValidos, statusDoEvento } from "./apoio-cancelamento.ts";
-import { CARTAO_APROVA_LENTO, CARTAO_APROVA_RAPIDO, comprarPelaVitrine, esperarStatus, meusIngressos } from "./apoio-compra.ts";
+import { CARTAO_APROVA_LENTO, CARTAO_APROVA_RAPIDO, CARTAO_RECUSA_RAPIDO, comprarPelaVitrine, esperarStatus, meusIngressos } from "./apoio-compra.ts";
 import { cancelarEvento, eventoAVenda } from "./apoio-eventos.ts";
 import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-http.ts";
 
@@ -60,6 +61,36 @@ it(
     await esperar(TEMPO_DO_GATEWAY_LENTO_MS - (Date.now() - compraDoPendente));
     expect(await statusEmMeusIngressos(cookie, pendente)).toBe("cancelado");
     expect(await statusEmMeusIngressos(cookie, confirmado)).toBe("estornado");
+    expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
+  },
+  30_000,
+);
+
+it(
+  "o recusado continua recusado e o confirmado com check-in é estornado sem perder a marca (F06-AC3)",
+  async () => {
+    const eventoId = await eventoAVenda(app.base, cookieOrganizador, { nome: "Cancelamento recusado e check-in", lotacao: "5" });
+    const cookie = await participanteNovo(app.base);
+    const recusado = await comprar(cookie, eventoId, CARTAO_RECUSA_RAPIDO);
+    const comCheckin = await comprar(cookie, eventoId, CARTAO_APROVA_RAPIDO);
+    await esperarStatus(app.base, cookie, recusado, "recusado", 2000);
+    await esperarStatus(app.base, cookie, comCheckin, "confirmado", 2000);
+    // o check-in é da F05: a marca é gravada direto no banco
+    const { rows } = await app.pool.query<{ id: number }>(
+      "update ingressos set checked_in = true where codigo = $1 returning id::integer as id",
+      [comCheckin],
+    );
+    const ticketId = idDoIngresso(rows[0]!.id);
+
+    expect((await cancelarEvento(app.base, cookieOrganizador, eventoId)).status).toBe(303);
+
+    await esperarStatus(app.base, cookie, comCheckin, "estornado", PRAZO_DA_PROPAGACAO_MS);
+    expect(await statusEmMeusIngressos(cookie, recusado)).toBe("recusado");
+    expect((await chamarApi(app.base, `/api/partner/tickets/${ticketId}`)).corpo).toMatchObject({
+      status: "refunded",
+      checkedIn: true,
+    });
+    expect(await statusDoEvento(app.pool, eventoId)).toEqual({ declined: 1, refunded: 1 });
     expect(await vagasOcupadas(app.pool, eventoId)).toBe(0);
   },
   30_000,
