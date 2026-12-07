@@ -52,11 +52,11 @@
 
 ### Testes
 
-- [ ] T011 [US2] Em `tests/ponta-a-ponta/checkin-pagina.test.ts`: o mesmo código de novo → `Ingresso já utilizado`; dois envios simultâneos pela página de um confirmado novo → um `Entrada liberada` e um `Ingresso já utilizado` (F05-AC2)
+- [X] T011 [US2] Em `tests/ponta-a-ponta/checkin-pagina.test.ts`: o mesmo código de novo → `Ingresso já utilizado`; dois envios simultâneos pela página de um confirmado novo → um `Entrada liberada` e um `Ingresso já utilizado` (F05-AC2)
 
 ### Implementação
 
-- [ ] T012 [US2] Ajustar só o que T011 reprovar (a garantia vem do `update` condicional da Fundação); se nada reprovar, registrar no PR
+- [X] T012 [US2] Ajustar só o que T011 reprovar (a garantia vem do `update` condicional da Fundação); se nada reprovar, registrar no PR
 
 ## Fase 5: História 3 — Mensagem certa para quem não entra (P1)
 

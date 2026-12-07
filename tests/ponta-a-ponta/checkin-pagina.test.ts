@@ -85,3 +85,37 @@ describe("liberar a entrada (F05-AC1)", () => {
     expect((await linhaDoIngresso(numeroDoIngresso(ticketId))).status).toBe("confirmed");
   });
 });
+
+describe("o mesmo código não entra duas vezes (F05-AC2)", () => {
+  async function confirmadoDaApi(eventoId: number): Promise<{ codigo: string; id: number }> {
+    const compra = await comprarPelaApi(app.base, eventoId, CARTAO_APROVA_RAPIDO);
+    const ticketId = ticketIdDe(compra);
+    await esperarStatusNaApi(app.base, ticketId, "confirmed", 3000);
+    return { codigo: (compra.corpo as { code: string }).code, id: numeroDoIngresso(ticketId) };
+  }
+
+  it("o segundo check-in do mesmo código → Ingresso já utilizado", async () => {
+    const eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in repetido", lotacao: "10" });
+    const { codigo, id } = await confirmadoDaApi(eventoId);
+
+    expect((await fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo)).mensagem).toBe("Entrada liberada");
+    const segunda = await fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo);
+
+    expect(segunda.status).toBe(200);
+    expect(segunda.mensagem).toBe("Ingresso já utilizado");
+    expect(segunda.campoVazio).toBe(true);
+    expect(await linhaDoIngresso(id)).toEqual({ status: "confirmed", checked_in: true });
+  });
+
+  it("dois envios simultâneos do mesmo código → um Entrada liberada e um Ingresso já utilizado", async () => {
+    const eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in simultâneo", lotacao: "10" });
+    for (let vez = 0; vez < 3; vez++) {
+      const { codigo } = await confirmadoDaApi(eventoId);
+      const respostas = await Promise.all([
+        fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo),
+        fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo),
+      ]);
+      expect(respostas.map((r) => r.mensagem).sort()).toEqual(["Entrada liberada", "Ingresso já utilizado"]);
+    }
+  });
+});
