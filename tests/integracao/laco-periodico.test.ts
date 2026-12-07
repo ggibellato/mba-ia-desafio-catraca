@@ -1,9 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { iniciarLacoPeriodico } from "../../src/banco/laco-periodico.ts";
-
-function esperar(ms: number): Promise<void> {
-  return new Promise((resolver) => setTimeout(resolver, ms));
-}
+import { esperar } from "../apoio.ts";
 
 it("a primeira volta roda na hora", async () => {
   const volta = vi.fn(async () => {});
@@ -73,4 +70,19 @@ it("uma volta que lança erro chama aoFalhar e o laço continua", async () => {
   await parar();
 
   expect(aoFalhar).toHaveBeenCalledWith(erro);
+});
+
+it("um aoFalhar que lança não para o laço", async () => {
+  let chamadas = 0;
+  const volta = async () => {
+    chamadas++;
+    throw new Error("volta quebrada");
+  };
+  const aoFalhar = () => {
+    throw new Error("registro quebrado");
+  };
+
+  const parar = iniciarLacoPeriodico(volta, { intervaloMs: 10, aoFalhar });
+  await expect.poll(() => chamadas, { timeout: 2000, interval: 10 }).toBeGreaterThanOrEqual(3);
+  await parar();
 });

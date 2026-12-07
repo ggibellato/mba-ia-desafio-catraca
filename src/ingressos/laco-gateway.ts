@@ -46,7 +46,7 @@ function aplicarResposta(pool: pg.Pool, ingressoId: number): Promise<boolean> {
 
 export function iniciarLacoDoGateway(
   pool: pg.Pool,
-  { intervaloMs = 250, aoFalhar = console.error }: OpcoesDoLaco = {},
+  { intervaloMs = 250, aoFalhar }: OpcoesDoLaco = {},
 ): () => Promise<void> {
   return iniciarLacoPeriodico(() => aplicarRespostasVencidas(pool, aoFalhar), { intervaloMs, aoFalhar });
 }

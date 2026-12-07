@@ -2,6 +2,10 @@ import type pg from "pg";
 import { migrar } from "../src/banco/migrar.ts";
 import { criarPool } from "../src/banco/pool.ts";
 
+export function esperar(ms: number): Promise<void> {
+  return new Promise((resolver) => setTimeout(resolver, Math.max(0, ms)));
+}
+
 export function urlDoBanco(): string {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL não definida: rode os testes com npm run gates");
@@ -44,6 +48,15 @@ export async function contarContasComEmail(pool: pg.Pool, email: string): Promis
     email,
   ]);
   return rows[0]!.n;
+}
+
+// Quantos ingressos do evento há em cada status, só com os status presentes.
+export async function statusDoEvento(pool: pg.Pool, eventoId: number): Promise<Record<string, number>> {
+  const { rows } = await pool.query<{ status: string; n: number }>(
+    "select status, count(*)::integer as n from ingressos where evento_id = $1 group by status order by status",
+    [eventoId],
+  );
+  return Object.fromEntries(rows.map(({ status, n }) => [status, n]));
 }
 
 export async function ingressosEVagas(pool: pg.Pool, eventoId: number): Promise<{ ingressos: number; vagasOcupadas: number }> {

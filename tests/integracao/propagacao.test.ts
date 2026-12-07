@@ -3,9 +3,10 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { iniciarLacoDaPropagacao } from "../../src/cancelamento/laco-propagacao.ts";
 import { propagarCancelamento, propagarCancelamentosPendentes } from "../../src/cancelamento/propagacao.ts";
 import { cancelar } from "../../src/eventos/repositorio.ts";
-import { comprar, type Ingresso } from "../../src/ingressos/compra.ts";
+import type { Ingresso, ResultadoDaCompra } from "../../src/ingressos/compra.ts";
 import { aplicarRespostasVencidas } from "../../src/ingressos/laco-gateway.ts";
-import { vagasOcupadas } from "../apoio.ts";
+import { statusDoEvento, vagasOcupadas } from "../apoio.ts";
+import { CARTAO_APROVA_LENTO, CARTAO_APROVA_RAPIDO, CARTAO_RECUSA_RAPIDO } from "../ponta-a-ponta/apoio-compra.ts";
 import {
   bancoComSeed,
   type Contas,
@@ -16,10 +17,6 @@ import {
   statusDoIngresso,
 } from "./apoio-ingressos.ts";
 
-const APROVA_RAPIDO = "4000000000000001";
-const RECUSA_RAPIDO = "4000000000000002";
-const APROVA_LENTO = "4000000000000003";
-
 let pool: pg.Pool;
 let contas: Contas;
 
@@ -28,29 +25,19 @@ beforeAll(async () => {
 });
 afterAll(() => pool.end());
 
-function exigir(resultado: Awaited<ReturnType<typeof comprar>>): Ingresso {
+function exigir(resultado: ResultadoDaCompra): Ingresso {
   if (!resultado.ok) throw new Error(`a compra de apoio falhou: ${resultado.motivo}`);
   return resultado.ingresso;
 }
 
 // Pendente cuja resposta do gateway só vem daqui a uns 30 s.
 async function pendente(eventoId: number): Promise<Ingresso> {
-  return exigir(
-    await comprar(pool, pedidoDaVitrine(contas, eventoId, APROVA_LENTO), { agora: new Date(), sortear: () => 0, fatorAtraso: 1 }),
-  );
+  return exigir(await compraVencida(pool, pedidoDaVitrine(contas, eventoId, CARTAO_APROVA_LENTO), 0));
 }
 
 // Ingresso cuja resposta já venceu; o gateway a aplica na próxima volta.
 async function vencido(eventoId: number, cartao: string): Promise<Ingresso> {
   return exigir(await compraVencida(pool, pedidoDaVitrine(contas, eventoId, cartao)));
-}
-
-async function contagemPorStatus(eventoId: number): Promise<Record<string, number>> {
-  const { rows } = await pool.query<{ status: string; n: number }>(
-    "select status, count(*)::integer as n from ingressos where evento_id = $1 group by status",
-    [eventoId],
-  );
-  return Object.fromEntries(rows.map(({ status, n }) => [status, n]));
 }
 
 async function checkedIn(id: number): Promise<boolean> {
@@ -61,9 +48,9 @@ async function checkedIn(id: number): Promise<boolean> {
 // Evento com um confirmado, um confirmado com check-in, um recusado e um pendente.
 async function eventoComOsQuatroStatus() {
   const eventoId = await eventoPublicado(pool, contas.organizador, 10);
-  const confirmado = await vencido(eventoId, APROVA_RAPIDO);
-  const comCheckin = await vencido(eventoId, APROVA_RAPIDO);
-  const recusado = await vencido(eventoId, RECUSA_RAPIDO);
+  const confirmado = await vencido(eventoId, CARTAO_APROVA_RAPIDO);
+  const comCheckin = await vencido(eventoId, CARTAO_APROVA_RAPIDO);
+  const recusado = await vencido(eventoId, CARTAO_RECUSA_RAPIDO);
   await aplicarRespostasVencidas(pool);
   await pool.query("update ingressos set checked_in = true where id = $1", [comCheckin.id]);
   const pendenteLento = await pendente(eventoId);
@@ -83,7 +70,7 @@ it("leva os confirmados a refunded e os pendentes a cancelled, sem tocar recusad
   expect(await statusDoIngresso(pool, recusado.id)).toBe("declined");
   expect(await statusDoIngresso(pool, pendente.id)).toBe("cancelled");
   expect(await vagasOcupadas(pool, eventoId)).toBe(0);
-  const contagem = await contagemPorStatus(eventoId);
+  const contagem = await statusDoEvento(pool, eventoId);
   expect((contagem.pending ?? 0) + (contagem.confirmed ?? 0)).toBe(await vagasOcupadas(pool, eventoId));
 });
 
@@ -124,7 +111,7 @@ it("300 ingressos mudam numa volta, em menos de 10 s", async () => {
   const duracao = Date.now() - inicio;
 
   expect(duracao).toBeLessThan(10_000);
-  expect(await contagemPorStatus(eventoId)).toEqual({ refunded: 150, cancelled: 150 });
+  expect(await statusDoEvento(pool, eventoId)).toEqual({ refunded: 150, cancelled: 150 });
   expect(await vagasOcupadas(pool, eventoId)).toBe(0);
 });
 
@@ -134,7 +121,7 @@ it("duas propagações simultâneas do mesmo evento mudam cada ingresso uma vez 
 
   await Promise.all([propagarCancelamento(pool, eventoId), propagarCancelamento(pool, eventoId)]);
 
-  expect(await contagemPorStatus(eventoId)).toEqual({ refunded: 2, declined: 1, cancelled: 1 });
+  expect(await statusDoEvento(pool, eventoId)).toEqual({ refunded: 2, declined: 1, cancelled: 1 });
   expect(await vagasOcupadas(pool, eventoId)).toBe(0);
 });
 
@@ -163,7 +150,7 @@ it("um laço novo conclui na primeira volta as propagações que ficaram no banc
   const parar = iniciarLacoDaPropagacao(pool, { intervaloMs: 60_000 });
   for (const { eventoId } of [primeiro, segundo]) {
     await expect
-      .poll(() => contagemPorStatus(eventoId), { timeout: 5000, interval: 50 })
+      .poll(() => statusDoEvento(pool, eventoId), { timeout: 5000, interval: 50 })
       .toEqual({ refunded: 2, declined: 1, cancelled: 1 });
   }
   await parar();

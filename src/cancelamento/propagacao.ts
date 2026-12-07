@@ -2,8 +2,6 @@ import type pg from "pg";
 import type { AoFalhar } from "../banco/laco-periodico.ts";
 import { emTransacao } from "../banco/transacao.ts";
 
-const LOTE = 50;
-
 // Propaga o cancelamento de um evento aos ingressos: confirmados viram refunded, pendentes viram cancelled,
 // e as vagas ocupadas caem do mesmo número, na mesma transação. Trava o evento antes dos ingressos, a mesma
 // ordem da compra e do laço do gateway; os demais status nunca mudam, então rodar de novo não muda nada.
@@ -25,13 +23,13 @@ export function propagarCancelamento(pool: pg.Pool, eventoId: number): Promise<n
 }
 
 // Uma volta: os eventos cancelados que ainda têm ingressos pendentes ou confirmados. O que falta propagar
-// é derivado do banco, então um reinício só retoma; a falha num evento não impede os outros.
+// é derivado do banco, então um reinício só retoma; a falha num evento não impede os outros. Sem limite
+// de lote: um evento que falha sempre não pode tomar o lugar dos demais.
 export async function propagarCancelamentosPendentes(pool: pg.Pool, aoFalhar: AoFalhar = console.error): Promise<number> {
   const { rows } = await pool.query<{ id: number }>(
-    `select distinct e.id::integer as id from eventos e join ingressos i on i.evento_id = e.id
-      where e.status = 'cancelado' and i.status in ('pending', 'confirmed')
-      limit $1`,
-    [LOTE],
+    `select e.id::integer as id from eventos e
+      where e.status = 'cancelado'
+        and exists (select 1 from ingressos i where i.evento_id = e.id and i.status in ('pending', 'confirmed'))`,
   );
   let propagados = 0;
   for (const { id } of rows) {

@@ -4,7 +4,7 @@ import { propagarCancelamentosPendentes } from "./propagacao.ts";
 
 export function iniciarLacoDaPropagacao(
   pool: pg.Pool,
-  { intervaloMs = 1000, aoFalhar = console.error }: OpcoesDoLaco = {},
+  { intervaloMs = 1000, aoFalhar }: OpcoesDoLaco = {},
 ): () => Promise<void> {
   return iniciarLacoPeriodico(() => propagarCancelamentosPendentes(pool, aoFalhar), { intervaloMs, aoFalhar });
 }

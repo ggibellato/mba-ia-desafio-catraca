@@ -1,20 +1,13 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { vagasOcupadas } from "../apoio.ts";
+import { esperar, statusDoEvento, vagasOcupadas } from "../apoio.ts";
 import { chamarApi, idDoIngresso } from "./apoio-api.ts";
-import { esperarSemValidos, statusDoEvento } from "./apoio-cancelamento.ts";
+import { esperarSemValidos, PRAZO_DA_PROPAGACAO_MS, TEMPO_DO_GATEWAY_LENTO_MS } from "./apoio-cancelamento.ts";
 import { CARTAO_APROVA_LENTO, CARTAO_APROVA_RAPIDO, CARTAO_RECUSA_RAPIDO, comprarPelaVitrine, esperarStatus, meusIngressos } from "./apoio-compra.ts";
 import { cancelarEvento, eventoAVenda } from "./apoio-eventos.ts";
 import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-http.ts";
 
 const [organizadorA] = CONTAS_SEED;
-const PRAZO_DA_PROPAGACAO_MS = 10_000;
-// Com o fator 0,1, o gateway responde a um cartão final 0003 em até 3,95 s depois da compra.
-const TEMPO_DO_GATEWAY_LENTO_MS = 4500;
-
-function esperar(ms: number): Promise<void> {
-  return new Promise((resolver) => setTimeout(resolver, Math.max(0, ms)));
-}
 
 let app: AppNoAr;
 let cookieOrganizador: string;

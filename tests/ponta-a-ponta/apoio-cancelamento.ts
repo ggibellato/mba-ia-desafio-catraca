@@ -1,14 +1,10 @@
 import type pg from "pg";
 import { expect } from "vitest";
+import { statusDoEvento } from "../apoio.ts";
 
-// Quantos ingressos do evento há em cada status, só com os status presentes.
-export async function statusDoEvento(pool: pg.Pool, eventoId: number): Promise<Record<string, number>> {
-  const { rows } = await pool.query<{ status: string; n: number }>(
-    "select status, count(*)::integer as n from ingressos where evento_id = $1 group by status order by status",
-    [eventoId],
-  );
-  return Object.fromEntries(rows.map(({ status, n }) => [status, n]));
-}
+export const PRAZO_DA_PROPAGACAO_MS = 10_000;
+// Com o fator 0,1, o gateway responde a um cartão final 0003 em até 3,95 s depois da compra.
+export const TEMPO_DO_GATEWAY_LENTO_MS = 4500;
 
 // Espera, por sondagem curta, o evento ficar sem nenhum ingresso pendente ou confirmado.
 export async function esperarSemValidos(pool: pg.Pool, eventoId: number, limiteMs: number): Promise<void> {

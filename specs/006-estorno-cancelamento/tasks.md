@@ -82,10 +82,10 @@
 
 ## Fase 7: Acabamento
 
-- [ ] T017 [P] `AGENTS.md`: `cancelamento/` na lista de módulos de `src/` e uma linha para o laço da propagação (só as linhas da F06)
-- [ ] T018 [P] `docs/estado.json`: só a linha da F06, `em_implementacao`
-- [ ] T019 Rodar o roteiro de [quickstart.md](quickstart.md) com `npm run subir` e os tempos reais (45 s depois da compra `0003`) e registrar as saídas no PR
-- [ ] T020 `npm run gates` verde; marcar as tarefas concluídas neste arquivo
+- [X] T017 [P] `AGENTS.md`: `cancelamento/` na lista de módulos de `src/` e uma linha para o laço da propagação (só as linhas da F06)
+- [X] T018 [P] `docs/estado.json`: só a linha da F06, `em_implementacao`
+- [X] T019 Rodar o roteiro de [quickstart.md](quickstart.md) com `npm run subir` e os tempos reais (45 s depois da compra `0003`) e registrar as saídas no PR
+- [X] T020 `npm run gates` verde; marcar as tarefas concluídas neste arquivo
 
 ## Dependências e ordem
 
