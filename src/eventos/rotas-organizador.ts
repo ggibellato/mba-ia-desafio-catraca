@@ -41,14 +41,18 @@ const VALORES_VAZIOS: ValoresDoFormulario = { nome: "", inicio: "", local: "", l
 const indisponivel = (evento: Evento) => `Esta ação não está disponível para um evento ${evento.status}.`;
 
 export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool: pg.Pool }): Promise<void> {
-  function gestao(reply: FastifyReply, conta: Conta | null, evento: Evento, aviso?: string, checkin?: string) {
+  function gestao(
+    reply: FastifyReply,
+    conta: Conta | null,
+    evento: Evento,
+    mensagens: { aviso?: string; checkin?: string } = {},
+  ) {
     return reply.viewAsync("organizador/evento.eta", {
       titulo: evento.nome,
       conta,
       evento: paraExibir(evento),
       acoes: acoesPermitidas(evento.status),
-      aviso,
-      checkin,
+      ...mensagens,
     });
   }
 
@@ -78,7 +82,7 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
   // 409 com a página de gestão se o status não permite a ação.
   function recusar(reply: FastifyReply, conta: Conta | null, evento: Evento | null) {
     if (!evento) return naoEncontrada(reply, conta);
-    return gestao(reply.code(409), conta, evento, indisponivel(evento));
+    return gestao(reply.code(409), conta, evento, { aviso: indisponivel(evento) });
   }
 
   // O evento do endereço, se é da conta logada; senão null.
@@ -149,10 +153,12 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
   });
 
   // As cinco mensagens de R10 são resultados normais do check-in: 200 com a página e o campo vazio.
-  app.post<ComIdEFormulario>("/eventos/:id/checkin", async (request, reply) => {
+  app.post<{ Params: { id: string }; Body: { codigo?: string | string[] } }>("/eventos/:id/checkin", async (request, reply) => {
     const evento = await eventoDoPedido(request);
     if (!evento || !permite(evento.status, "checkin")) return recusar(reply, request.conta, evento);
-    const resultado = await fazerCheckin(pool, evento.id, request.body?.codigo ?? "");
-    return gestao(reply, request.conta, evento, undefined, mensagemDoCheckin(resultado));
+    const codigo = request.body?.codigo;
+    const { resultado, statusDoEvento } = await fazerCheckin(pool, evento.id, typeof codigo === "string" ? codigo : "");
+    // A página mostra o status lido sob a trava: o evento pode ter sido cancelado no meio.
+    return gestao(reply, request.conta, { ...evento, status: statusDoEvento }, { checkin: mensagemDoCheckin(resultado) });
   });
 }

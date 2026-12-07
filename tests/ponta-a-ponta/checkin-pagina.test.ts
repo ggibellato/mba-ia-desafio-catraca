@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { normalizarCodigo } from "../../src/checkin/checkin.ts";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { chamarApi, comprarPelaApi, esperarStatusNaApi, numeroDoIngresso, ticketIdDe } from "./apoio-api.ts";
-import { fazerCheckinPelaPagina } from "./apoio-checkin.ts";
+import { linhaDoIngresso } from "../integracao/apoio-ingressos.ts";
+import { chamarApi, comprarPelaApi } from "./apoio-api.ts";
+import { confirmadoPelaApi, fazerCheckinPelaPagina } from "./apoio-checkin.ts";
 import {
   CARTAO_APROVA_LENTO,
   CARTAO_APROVA_RAPIDO,
@@ -27,10 +29,7 @@ beforeAll(async () => {
 });
 afterAll(() => app.fechar());
 
-async function linhaDoIngresso(id: number): Promise<{ status: string; checked_in: boolean }> {
-  const { rows } = await app.pool.query("select status, checked_in from ingressos where id = $1", [id]);
-  return rows[0];
-}
+const linha = (id: number) => linhaDoIngresso(app.pool, id);
 
 async function idPeloCodigo(codigo: string): Promise<number> {
   const { rows } = await app.pool.query<{ id: number }>("select id::integer as id from ingressos where codigo = $1", [codigo]);
@@ -39,18 +38,20 @@ async function idPeloCodigo(codigo: string): Promise<number> {
 
 // Compra na vitrine e devolve o código do ingresso.
 async function compraNaVitrine(eventoId: number, cartao: string): Promise<string> {
-  const antes = new Set((await meusIngressos(app.base, cookieParticipante)).map((linha) => linha.codigo));
+  const antes = new Set((await meusIngressos(app.base, cookieParticipante)).map((ingresso) => ingresso.codigo));
   await comprarPelaVitrine(app.base, cookieParticipante, eventoId, cartao);
   const nova = (await meusIngressos(app.base, cookieParticipante)).find(
-    (linha) => linha.eventoId === eventoId && !antes.has(linha.codigo),
+    (ingresso) => ingresso.eventoId === eventoId && !antes.has(ingresso.codigo),
   );
   if (!nova) throw new Error("a compra na vitrine não gerou ingresso");
   return nova.codigo;
 }
 
+const eventoComVagas = (nome: string) => eventoAVenda(app.base, cookieA, { nome, lotacao: "10" });
+
 describe("o campo de check-in na página de gestão (X-F02-F05-1)", () => {
   it("aparece num evento publicado e não num rascunho", async () => {
-    const publicado = await eventoAVenda(app.base, cookieA, { nome: "Check-in campo", lotacao: "10" });
+    const publicado = await eventoComVagas("Check-in campo");
     const pagina = (await textoDe(app.base, `/organizador/eventos/${publicado}`, cookieA)).texto;
     expect(pagina).toContain("Código do ingresso");
     expect(pagina).toContain("Fazer check-in");
@@ -65,7 +66,7 @@ describe("o campo de check-in na página de gestão (X-F02-F05-1)", () => {
 
 describe("liberar a entrada (F05-AC1)", () => {
   it("ingresso confirmado da vitrine → Entrada liberada, campo vazio, status continua confirmed (X-F03-F05-1)", async () => {
-    const eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in vitrine", lotacao: "10" });
+    const eventoId = await eventoComVagas("Check-in vitrine");
     const codigo = await compraNaVitrine(eventoId, CARTAO_APROVA_RAPIDO);
     await esperarStatus(app.base, cookieParticipante, codigo, "confirmado", 3000);
 
@@ -74,15 +75,12 @@ describe("liberar a entrada (F05-AC1)", () => {
     expect(resposta.status).toBe(200);
     expect(resposta.mensagem).toBe("Entrada liberada");
     expect(resposta.campoVazio).toBe(true);
-    expect(await linhaDoIngresso(await idPeloCodigo(codigo))).toEqual({ status: "confirmed", checked_in: true });
+    expect(await linha(await idPeloCodigo(codigo))).toEqual({ status: "confirmed", checked_in: true });
   });
 
   it("ingresso confirmado da API, em minúsculas e com espaços → Entrada liberada; a consulta mostra checkedIn true (X-F04-F05-1)", async () => {
-    const eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in API", lotacao: "10" });
-    const compra = await comprarPelaApi(app.base, eventoId, CARTAO_APROVA_RAPIDO);
-    const ticketId = ticketIdDe(compra);
-    const codigo = (compra.corpo as { code: string }).code;
-    await esperarStatusNaApi(app.base, ticketId, "confirmed", 3000);
+    const eventoId = await eventoComVagas("Check-in API");
+    const { ticketId, codigo, id } = await confirmadoPelaApi(app.base, eventoId);
 
     const resposta = await fazerCheckinPelaPagina(app.base, cookieA, eventoId, `  ${codigo.toLowerCase()} `);
 
@@ -90,21 +88,14 @@ describe("liberar a entrada (F05-AC1)", () => {
     expect(resposta.mensagem).toBe("Entrada liberada");
     const consulta = await chamarApi(app.base, `/api/partner/tickets/${ticketId}`);
     expect(consulta.corpo).toMatchObject({ status: "confirmed", checkedIn: true });
-    expect((await linhaDoIngresso(numeroDoIngresso(ticketId))).status).toBe("confirmed");
+    expect((await linha(id)).status).toBe("confirmed");
   });
 });
 
 describe("o mesmo código não entra duas vezes (F05-AC2)", () => {
-  async function confirmadoDaApi(eventoId: number): Promise<{ codigo: string; id: number }> {
-    const compra = await comprarPelaApi(app.base, eventoId, CARTAO_APROVA_RAPIDO);
-    const ticketId = ticketIdDe(compra);
-    await esperarStatusNaApi(app.base, ticketId, "confirmed", 3000);
-    return { codigo: (compra.corpo as { code: string }).code, id: numeroDoIngresso(ticketId) };
-  }
-
   it("o segundo check-in do mesmo código → Ingresso já utilizado", async () => {
-    const eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in repetido", lotacao: "10" });
-    const { codigo, id } = await confirmadoDaApi(eventoId);
+    const eventoId = await eventoComVagas("Check-in repetido");
+    const { codigo, id } = await confirmadoPelaApi(app.base, eventoId);
 
     expect((await fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo)).mensagem).toBe("Entrada liberada");
     const segunda = await fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo);
@@ -112,13 +103,13 @@ describe("o mesmo código não entra duas vezes (F05-AC2)", () => {
     expect(segunda.status).toBe(200);
     expect(segunda.mensagem).toBe("Ingresso já utilizado");
     expect(segunda.campoVazio).toBe(true);
-    expect(await linhaDoIngresso(id)).toEqual({ status: "confirmed", checked_in: true });
+    expect(await linha(id)).toEqual({ status: "confirmed", checked_in: true });
   });
 
   it("dois envios simultâneos do mesmo código → um Entrada liberada e um Ingresso já utilizado", async () => {
-    const eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in simultâneo", lotacao: "10" });
-    for (let vez = 0; vez < 3; vez++) {
-      const { codigo } = await confirmadoDaApi(eventoId);
+    const eventoId = await eventoComVagas("Check-in simultâneo");
+    const ingressos = await Promise.all([1, 2, 3].map(() => confirmadoPelaApi(app.base, eventoId)));
+    for (const { codigo } of ingressos) {
       const respostas = await Promise.all([
         fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo),
         fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo),
@@ -132,33 +123,47 @@ describe("mensagem certa para quem não entra (F05-AC3 a AC5)", () => {
   let eventoId: number;
 
   beforeAll(async () => {
-    eventoId = await eventoAVenda(app.base, cookieA, { nome: "Check-in recusas", lotacao: "10" });
+    eventoId = await eventoComVagas("Check-in recusas");
   });
 
   async function confereNegado(codigo: string, mensagem: string) {
-    const id = await idPeloCodigo(codigo.trim().toUpperCase());
-    const antes = await linhaDoIngresso(id);
+    const id = await idPeloCodigo(normalizarCodigo(codigo));
+    const antes = await linha(id);
     const resposta = await fazerCheckinPelaPagina(app.base, cookieA, eventoId, codigo);
     expect(resposta.status).toBe(200);
     expect(resposta.mensagem).toBe(mensagem);
     expect(resposta.campoVazio).toBe(true);
-    expect(await linhaDoIngresso(id)).toEqual({ ...antes, checked_in: false });
+    expect(await linha(id)).toEqual({ ...antes, checked_in: false });
     return resposta;
   }
 
   it("pendente da vitrine (0003) e da API (0004) → Ingresso não confirmado (X-F03-F05-1, X-F04-F05-1)", async () => {
-    const daVitrine = await compraNaVitrine(eventoId, CARTAO_APROVA_LENTO);
-    const daApi = ((await comprarPelaApi(app.base, eventoId, CARTAO_RECUSA_LENTO)).corpo as { code: string }).code;
+    const [daVitrine, compraDaApi] = await Promise.all([
+      compraNaVitrine(eventoId, CARTAO_APROVA_LENTO),
+      comprarPelaApi(app.base, eventoId, CARTAO_RECUSA_LENTO),
+    ]);
     await confereNegado(daVitrine, "Ingresso não confirmado");
-    await confereNegado(daApi, "Ingresso não confirmado");
-    expect((await linhaDoIngresso(await idPeloCodigo(daVitrine))).status).toBe("pending");
+    await confereNegado((compraDaApi.corpo as { code: string }).code, "Ingresso não confirmado");
+    expect((await linha(await idPeloCodigo(daVitrine))).status).toBe("pending");
   });
 
   it("recusado (0002) → Ingresso não confirmado", async () => {
     const codigo = await compraNaVitrine(eventoId, CARTAO_RECUSA_RAPIDO);
     await esperarStatus(app.base, cookieParticipante, codigo, "recusado", 3000);
     await confereNegado(codigo, "Ingresso não confirmado");
-    expect((await linhaDoIngresso(await idPeloCodigo(codigo))).status).toBe("declined");
+    expect((await linha(await idPeloCodigo(codigo))).status).toBe("declined");
+  });
+
+  it("campo codigo enviado duas vezes → Ingresso inválido para este evento, não erro", async () => {
+    // enviar() recebe um objeto e não repete campo: o corpo vai escrito à mão.
+    const resposta = await fetch(`${app.base}/organizador/eventos/${eventoId}/checkin`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "content-type": "application/x-www-form-urlencoded", cookie: cookieA },
+      body: "codigo=AAAAAAAA&codigo=BBBBBBBB",
+    });
+    expect(resposta.status).toBe(200);
+    expect(await resposta.text()).toContain('<p class="checkin" role="status">Ingresso inválido para este evento</p>');
   });
 
   it("código inexistente → Ingresso inválido para este evento", async () => {
@@ -170,18 +175,16 @@ describe("mensagem certa para quem não entra (F05-AC3 a AC5)", () => {
 
   it("código de outro evento, do mesmo organizador ou do B → Ingresso inválido, sem revelar o outro evento (X-F02-F05-1)", async () => {
     const cookieB = await entrarComo(app.base, organizadorB!);
-    const outros = [
-      await eventoAVenda(app.base, cookieA, { nome: "Outro evento do A", lotacao: "10" }),
-      await eventoAVenda(app.base, cookieB, { nome: "Evento do organizador B", lotacao: "10" }),
-    ];
-    for (const outro of outros) {
-      const compra = await comprarPelaApi(app.base, outro, CARTAO_APROVA_RAPIDO);
-      await esperarStatusNaApi(app.base, ticketIdDe(compra), "confirmed", 3000);
-      const codigo = (compra.corpo as { code: string }).code;
+    const outros = await Promise.all([
+      eventoComVagas("Outro evento do A"),
+      eventoAVenda(app.base, cookieB, { nome: "Evento do organizador B", lotacao: "10" }),
+    ]);
+    const ingressos = await Promise.all(outros.map((outro) => confirmadoPelaApi(app.base, outro)));
+    for (const { codigo, id } of ingressos) {
       const resposta = await confereNegado(codigo, "Ingresso inválido para este evento");
       expect(resposta.texto).not.toContain("Outro evento do A");
       expect(resposta.texto).not.toContain("Evento do organizador B");
-      expect((await linhaDoIngresso(await idPeloCodigo(codigo))).status).toBe("confirmed");
+      expect((await linha(id)).status).toBe("confirmed");
     }
   });
 });
