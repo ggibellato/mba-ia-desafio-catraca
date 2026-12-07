@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type pg from "pg";
+import { fazerCheckin } from "../checkin/checkin.ts";
+import { mensagemDoCheckin } from "../checkin/mensagens.ts";
 import type { Conta } from "../contas/repositorio.ts";
 import { naoEncontrada } from "../paginas/respostas.ts";
 import { contaLogada } from "../sessao/sessao.ts";
@@ -39,13 +41,14 @@ const VALORES_VAZIOS: ValoresDoFormulario = { nome: "", inicio: "", local: "", l
 const indisponivel = (evento: Evento) => `Esta ação não está disponível para um evento ${evento.status}.`;
 
 export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool: pg.Pool }): Promise<void> {
-  function gestao(reply: FastifyReply, conta: Conta | null, evento: Evento, aviso?: string) {
+  function gestao(reply: FastifyReply, conta: Conta | null, evento: Evento, aviso?: string, checkin?: string) {
     return reply.viewAsync("organizador/evento.eta", {
       titulo: evento.nome,
       conta,
       evento: paraExibir(evento),
       acoes: acoesPermitidas(evento.status),
       aviso,
+      checkin,
     });
   }
 
@@ -143,5 +146,13 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
     const evento = await eventoDoPedido(request);
     if (!evento || !permite(evento.status, "cancelar")) return recusar(reply, request.conta, evento);
     return depoisDeAlterar(request, reply, evento, await cancelar(pool, evento.id, contaLogada(request).id));
+  });
+
+  // As cinco mensagens de R10 são resultados normais do check-in: 200 com a página e o campo vazio.
+  app.post<ComIdEFormulario>("/eventos/:id/checkin", async (request, reply) => {
+    const evento = await eventoDoPedido(request);
+    if (!evento || !permite(evento.status, "checkin")) return recusar(reply, request.conta, evento);
+    const resultado = await fazerCheckin(pool, evento.id, request.body?.codigo ?? "");
+    return gestao(reply, request.conta, evento, undefined, mensagemDoCheckin(resultado));
   });
 }

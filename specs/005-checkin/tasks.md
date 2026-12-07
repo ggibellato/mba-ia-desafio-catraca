@@ -39,12 +39,12 @@
 
 ### Testes
 
-- [ ] T008 [P] [US1] `tests/ponta-a-ponta/apoio-checkin.ts`: `fazerCheckinPelaPagina(base, cookie, eventoId, codigo)` → `{ status, mensagem, campoVazio }` lendo a mensagem do `<p class="checkin">` e o valor do campo `codigo`
-- [ ] T009 [US1] `tests/ponta-a-ponta/checkin-pagina.test.ts`: a página de gestão de um publicado tem "Código do ingresso" e "Fazer check-in"; a de um rascunho não tem; ingresso confirmado da vitrine (compra `0001`, esperar `confirmado`) → `Entrada liberada`, `200`, campo vazio, o status no banco continua `confirmed`; ingresso confirmado da API (`0001`, esperar `confirmed` pela consulta) com o código em minúsculas e espaços → `Entrada liberada`, e a consulta da API mostra `checkedIn` `true` (F05-AC1, X-F02-F05-1, X-F03-F05-1, X-F04-F05-1; contracts/paginas.md)
+- [X] T008 [P] [US1] `tests/ponta-a-ponta/apoio-checkin.ts`: `fazerCheckinPelaPagina(base, cookie, eventoId, codigo)` → `{ status, mensagem, campoVazio }` lendo a mensagem do `<p class="checkin">` e o valor do campo `codigo`
+- [X] T009 [US1] `tests/ponta-a-ponta/checkin-pagina.test.ts`: a página de gestão de um publicado tem "Código do ingresso" e "Fazer check-in"; a de um rascunho não tem; ingresso confirmado da vitrine (compra `0001`, esperar `confirmado`) → `Entrada liberada`, `200`, campo vazio, o status no banco continua `confirmed`; ingresso confirmado da API (`0001`, esperar `confirmed` pela consulta) com o código em minúsculas e espaços → `Entrada liberada`, e a consulta da API mostra `checkedIn` `true` (F05-AC1, X-F02-F05-1, X-F03-F05-1, X-F04-F05-1; contracts/paginas.md)
 
 ### Implementação
 
-- [ ] T010 [US1] Em `src/eventos/rotas-organizador.ts`, `POST /eventos/:id/checkin`: `eventoDoPedido` (404 se não é da conta), `permite(status, "checkin")` (409 com a página se rascunho), `fazerCheckin` e `200` com `gestao(...)` recebendo a mensagem; em `views/organizador/evento.eta`, o formulário quando `acoes.checkin`, com o campo `codigo` vazio e a mensagem em `<p class="checkin" role="status">` logo abaixo (research.md §4, §5; contracts/paginas.md)
+- [X] T010 [US1] Em `src/eventos/rotas-organizador.ts`, `POST /eventos/:id/checkin`: `eventoDoPedido` (404 se não é da conta), `permite(status, "checkin")` (409 com a página se rascunho), `fazerCheckin` e `200` com `gestao(...)` recebendo a mensagem; em `views/organizador/evento.eta`, o formulário quando `acoes.checkin`, com o campo `codigo` vazio e a mensagem em `<p class="checkin" role="status">` logo abaixo (research.md §4, §5; contracts/paginas.md)
 
 ## Fase 4: História 2 — O mesmo código não entra duas vezes (P1)
 
