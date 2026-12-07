@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CONTAS_SEED } from "../../src/seed.ts";
-import { vagasOcupadas } from "../apoio.ts";
-import { esperarSemValidos } from "./apoio-cancelamento.ts";
+import { poolMigrado, vagasOcupadas } from "../apoio.ts";
+import { esperarSemValidos, statusDoEvento } from "./apoio-cancelamento.ts";
 import { comprarPelaApi, esperarStatusNaApi, statusNaApi, ticketIdDe } from "./apoio-api.ts";
 import { CARTAO_APROVA_LENTO, CARTAO_APROVA_RAPIDO } from "./apoio-compra.ts";
 import { cancelarEvento, eventoAVenda } from "./apoio-eventos.ts";
@@ -85,3 +85,35 @@ describe("com os tempos reais do gateway", () => {
     30_000,
   );
 });
+
+it(
+  "um evento cancelado com a aplicação parada é propagado em até 10 s depois que ela volta (FR-007)",
+  async () => {
+    const antes = await subirApp();
+    const cookieOrganizador = await entrarComo(antes.base, organizadorA);
+    const eventoId = await eventoAVenda(antes.base, cookieOrganizador, { nome: "Cancelamento no reinício", lotacao: "5" });
+    const confirmado = ticketIdDe(await comprarPelaApi(antes.base, eventoId, CARTAO_APROVA_RAPIDO));
+    const pendente = ticketIdDe(await comprarPelaApi(antes.base, eventoId, CARTAO_APROVA_LENTO));
+    await esperarStatusNaApi(antes.base, confirmado, "confirmed", 2000);
+    await antes.fechar();
+
+    const pool = await poolMigrado();
+    try {
+      await pool.query("update eventos set status = 'cancelado', cancelado_em = now() where id = $1", [eventoId]);
+      expect(await statusDoEvento(pool, eventoId)).toEqual({ confirmed: 1, pending: 1 });
+    } finally {
+      await pool.end();
+    }
+
+    const depois = await subirApp();
+    try {
+      await esperarSemValidos(depois.pool, eventoId, PRAZO_DA_PROPAGACAO_MS);
+      expect(await statusNaApi(depois.base, confirmado)).toBe("refunded");
+      expect(await statusNaApi(depois.base, pendente)).toBe("cancelled");
+      expect(await vagasOcupadas(depois.pool, eventoId)).toBe(0);
+    } finally {
+      await depois.fechar();
+    }
+  },
+  30_000,
+);

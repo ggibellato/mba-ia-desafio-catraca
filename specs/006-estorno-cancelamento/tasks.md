@@ -74,11 +74,11 @@
 
 ### Testes
 
-- [ ] T015 [US4] Em `tests/ponta-a-ponta/cancelamento-api.test.ts`: com a aplicação parada (`fechar` de um `subirApp`), um evento cancelado direto no banco com ingressos `confirmed` e `pending`; um `subirApp` novo conclui a propagação em até 10 s (FR-007)
+- [X] T015 [US4] Em `tests/ponta-a-ponta/cancelamento-api.test.ts`: com a aplicação parada (`fechar` de um `subirApp`), um evento cancelado direto no banco com ingressos `confirmed` e `pending`; um `subirApp` novo conclui a propagação em até 10 s (FR-007)
 
 ### Implementação
 
-- [ ] T016 [US4] Ajustar só o que T015 reprovar (a garantia vem da primeira volta imediata e da propagação derivada do banco); se nada reprovar, registrar no PR. Prova por mutação: sem o laço em `subirApp`, T009 e T015 reprovam por tempo; restaurar
+- [X] T016 [US4] Ajustar só o que T015 reprovar (a garantia vem da primeira volta imediata e da propagação derivada do banco); se nada reprovar, registrar no PR. Prova por mutação: sem o laço em `subirApp`, T009 e T015 reprovam por tempo; restaurar
 
 ## Fase 7: Acabamento
 
