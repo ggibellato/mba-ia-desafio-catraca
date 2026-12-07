@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import type pg from "pg";
 import { criarApp } from "../../src/app.ts";
+import { iniciarLacoDaPropagacao } from "../../src/cancelamento/laco-propagacao.ts";
 import { iniciarLacoDoGateway } from "../../src/ingressos/laco-gateway.ts";
 import { rodarSeed } from "../../src/seed.ts";
 import { poolMigrado } from "../apoio.ts";
@@ -16,7 +17,7 @@ export async function subirApp({ fatorAtraso = 0.1 }: { fatorAtraso?: number } =
   const pool = await poolMigrado();
   await rodarSeed(pool);
   const app = await criarApp({ pool, logger: false, fatorAtraso });
-  const pararLaco = iniciarLacoDoGateway(pool);
+  const pararLacos = [iniciarLacoDoGateway(pool), iniciarLacoDaPropagacao(pool, { intervaloMs: 200 })];
   await app.listen({ host: "127.0.0.1", port: 0 });
   const { port } = app.server.address() as AddressInfo;
   return {
@@ -24,7 +25,7 @@ export async function subirApp({ fatorAtraso = 0.1 }: { fatorAtraso?: number } =
     pool,
     fechar: async () => {
       await app.close();
-      await pararLaco();
+      await Promise.all(pararLacos.map((parar) => parar()));
       await pool.end();
     },
   };

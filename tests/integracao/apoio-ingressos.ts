@@ -69,7 +69,8 @@ export async function statusDoIngresso(pool: pg.Pool, id: number): Promise<strin
   return rows[0]!.status;
 }
 
-// Um ingresso direto no banco, no status pedido (sem passar pela compra nem pelo gateway).
+// Um ingresso direto no banco, no status pedido (sem passar pela compra nem pelo gateway). Pendente ou
+// confirmado ocupa uma vaga, como na compra; senão a devolução de vagas do cancelamento fica negativa.
 export async function ingressoNoBanco(
   pool: pg.Pool,
   eventoId: number,
@@ -78,7 +79,11 @@ export async function ingressoNoBanco(
 ): Promise<{ id: number; codigo: string }> {
   const codigo = sortearCodigo();
   const { rows } = await pool.query<{ id: number }>(
-    `insert into ingressos (codigo, evento_id, status, checked_in, preco_pago, canal, email_comprador,
+    `with vaga as (
+       update eventos set vagas_ocupadas = vagas_ocupadas + 1
+        where id = $2 and $3 in ('pending', 'confirmed')
+     )
+     insert into ingressos (codigo, evento_id, status, checked_in, preco_pago, canal, email_comprador,
        gateway_aprova, gateway_responde_em)
      values ($1, $2, $3, $4, 10000, 'api', 'porta@exemplo.com', true, now())
      returning id::integer as id`,

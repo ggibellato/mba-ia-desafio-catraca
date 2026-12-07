@@ -54,7 +54,7 @@ it.each([
   expect(Date.now() - compra.inicio).toBeGreaterThanOrEqual(3000);
 });
 
-it("a resposta tardia de um ingresso de evento cancelado não muda o ingresso nem as vagas", async () => {
+it("a resposta tardia de um ingresso de evento cancelado não desfaz a propagação: o ingresso fica cancelado e as vagas em zero", async () => {
   const id = await eventoAVenda(app.base, cookieOrganizador, { nome: "Cancelado com pendente", lotacao: "2" });
   const compra = await comprarNovo(id, "4000000000000003");
   await cancelarEvento(app.base, cookieOrganizador, id);
@@ -74,7 +74,8 @@ it("a resposta tardia de um ingresso de evento cancelado não muda o ingresso ne
     )
     .toBe(true);
 
+  // A propagação do cancelamento já levou o pendente a cancelado e devolveu a vaga; a resposta vencida não desfaz.
   const [linha] = await meusIngressos(app.base, compra.cookie);
-  expect(linha?.status).toBe("pendente");
-  expect(await vagasOcupadas(app.pool, id)).toBe(1);
+  expect(linha?.status).toBe("cancelado");
+  expect(await vagasOcupadas(app.pool, id)).toBe(0);
 });

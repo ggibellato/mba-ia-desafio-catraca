@@ -7,7 +7,7 @@
     {"id": "F03", "nome": "Compra na vitrine", "wave": 3, "status": "concluida", "pasta": "specs/003-compra-vitrine", "relatorio": "specs/003-compra-vitrine/avaliacoes/2026-12-06-1116.md"},
     {"id": "F04", "nome": "API de parceiros", "wave": 4, "status": "concluida", "pasta": "specs/004-api-parceiros", "relatorio": "specs/004-api-parceiros/avaliacoes/2026-12-06-1736.md"},
     {"id": "F05", "nome": "Check-in", "wave": 5, "status": "concluida", "pasta": "specs/005-checkin", "relatorio": "specs/005-checkin/avaliacoes/2026-12-07-1905.md"},
-    {"id": "F06", "nome": "Estorno e cancelamento de ingressos", "wave": 5, "status": "especificada", "pasta": "specs/006-estorno-cancelamento", "relatorio": null},
+    {"id": "F06", "nome": "Estorno e cancelamento de ingressos", "wave": 5, "status": "concluida", "pasta": "specs/006-estorno-cancelamento", "relatorio": "specs/006-estorno-cancelamento/avaliacoes/2026-12-07-1914.md"},
     {"id": "F07", "nome": "Painel do evento", "wave": 6, "status": "pendente", "pasta": null, "relatorio": null}
   ]
 }
