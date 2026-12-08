@@ -33,4 +33,15 @@
 <p class="checkin" role="status"><%= it.checkin %></p>
 <% } %>
 <% } %>
+<% if (it.painel) { %>
+<h2>Painel</h2>
+<dl class="painel">
+  <dt>Confirmados</dt><dd><%= it.painel.confirmados %></dd>
+  <dt>Pendentes</dt><dd><%= it.painel.pendentes %></dd>
+  <dt>Check-ins</dt><dd><%= it.painel.checkins %></dd>
+  <dt>Vagas disponíveis</dt><dd><%= it.painel.vagasDisponiveis %></dd>
+  <dt>Receita</dt><dd><%= it.painel.receita %></dd>
+  <dt>Estornados</dt><dd><%= it.painel.estornados %></dd>
+</dl>
+<% } %>
 <p><a href="/organizador">Voltar para Meus eventos</a></p>

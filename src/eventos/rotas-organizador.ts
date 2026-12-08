@@ -4,6 +4,7 @@ import { fazerCheckin } from "../checkin/checkin.ts";
 import { mensagemDoCheckin } from "../checkin/mensagens.ts";
 import type { Conta } from "../contas/repositorio.ts";
 import { naoEncontrada } from "../paginas/respostas.ts";
+import { calcularPainel } from "../painel/painel.ts";
 import { contaLogada } from "../sessao/sessao.ts";
 import { acoesPermitidas, permite } from "./acoes.ts";
 import { paraCampoDataHora } from "./datas.ts";
@@ -41,7 +42,8 @@ const VALORES_VAZIOS: ValoresDoFormulario = { nome: "", inicio: "", local: "", l
 const indisponivel = (evento: Evento) => `Esta ação não está disponível para um evento ${evento.status}.`;
 
 export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool: pg.Pool }): Promise<void> {
-  function gestao(
+  // Toda resposta que mostra a página de gestão traz o painel, lido na hora (R04, R12).
+  async function gestao(
     reply: FastifyReply,
     conta: Conta | null,
     evento: Evento,
@@ -52,6 +54,7 @@ export async function rotasDoOrganizador(app: FastifyInstance, { pool }: { pool:
       conta,
       evento: paraExibir(evento),
       acoes: acoesPermitidas(evento.status),
+      painel: await calcularPainel(pool, evento.id),
       ...mensagens,
     });
   }

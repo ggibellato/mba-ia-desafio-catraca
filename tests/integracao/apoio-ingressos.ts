@@ -76,6 +76,7 @@ export async function ingressoNoBanco(
   eventoId: number,
   status: StatusDoIngresso = "confirmed",
   checkedIn = false,
+  precoPago = 10000,
 ): Promise<{ id: number; codigo: string }> {
   const codigo = sortearCodigo();
   const { rows } = await pool.query<{ id: number }>(
@@ -85,9 +86,9 @@ export async function ingressoNoBanco(
      )
      insert into ingressos (codigo, evento_id, status, checked_in, preco_pago, canal, email_comprador,
        gateway_aprova, gateway_responde_em)
-     values ($1, $2, $3, $4, 10000, 'api', 'porta@exemplo.com', true, now())
+     values ($1, $2, $3, $4, $5, 'api', 'porta@exemplo.com', true, now())
      returning id::integer as id`,
-    [codigo, eventoId, status, checkedIn],
+    [codigo, eventoId, status, checkedIn, precoPago],
   );
   return { id: rows[0]!.id, codigo };
 }

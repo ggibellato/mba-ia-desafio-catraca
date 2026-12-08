@@ -43,3 +43,14 @@ export async function esperarStatus(base: string, cookie: string, codigo: string
     })
     .toBe(status);
 }
+
+// Compra na vitrine com a sessão dada e devolve o código do ingresso novo, lido em "Meus ingressos".
+export async function comprarECodigo(base: string, cookie: string, eventoId: number, cartao: string): Promise<string> {
+  const antes = new Set((await meusIngressos(base, cookie)).map((ingresso) => ingresso.codigo));
+  await comprarPelaVitrine(base, cookie, eventoId, cartao);
+  const nova = (await meusIngressos(base, cookie)).find(
+    (ingresso) => ingresso.eventoId === eventoId && !antes.has(ingresso.codigo),
+  );
+  if (!nova) throw new Error("a compra na vitrine não gerou ingresso");
+  return nova.codigo;
+}
