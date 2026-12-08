@@ -9,9 +9,8 @@ import {
   CARTAO_APROVA_RAPIDO,
   CARTAO_RECUSA_LENTO,
   CARTAO_RECUSA_RAPIDO,
-  comprarPelaVitrine,
+  comprarECodigo,
   esperarStatus,
-  meusIngressos,
 } from "./apoio-compra.ts";
 import { criarEvento, eventoAVenda, textoDe } from "./apoio-eventos.ts";
 import { type AppNoAr, entrarComo, participanteNovo, subirApp } from "./apoio-http.ts";
@@ -36,16 +35,8 @@ async function idPeloCodigo(codigo: string): Promise<number> {
   return rows[0]!.id;
 }
 
-// Compra na vitrine e devolve o código do ingresso.
-async function compraNaVitrine(eventoId: number, cartao: string): Promise<string> {
-  const antes = new Set((await meusIngressos(app.base, cookieParticipante)).map((ingresso) => ingresso.codigo));
-  await comprarPelaVitrine(app.base, cookieParticipante, eventoId, cartao);
-  const nova = (await meusIngressos(app.base, cookieParticipante)).find(
-    (ingresso) => ingresso.eventoId === eventoId && !antes.has(ingresso.codigo),
-  );
-  if (!nova) throw new Error("a compra na vitrine não gerou ingresso");
-  return nova.codigo;
-}
+const compraNaVitrine = (eventoId: number, cartao: string) =>
+  comprarECodigo(app.base, cookieParticipante, eventoId, cartao);
 
 const eventoComVagas = (nome: string) => eventoAVenda(app.base, cookieA, { nome, lotacao: "10" });
 
